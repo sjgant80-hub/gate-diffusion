@@ -191,3 +191,22 @@ test('edges the mutation gate asked about: bounds, messages, classes, shapes', (
   assert.equal(S.buildSpec({ get kind() { throw new Error('boom'); } }).error, 'boom');
   assert.equal(S.buildSpec({ get kind() { throw 'plain'; } }).error, 'plain');
 });
+
+test('jsfn: small JavaScript functions, with a vocabulary or with one read off the examples', () => {
+  const ex = "function f(a) { return a + 1; }\n\nfunction g(b){return b.len}\n\nnot a function\n\nfunction h(a, b, c, d) { return a; }";
+  const b = S.buildSpec({ kind: 'jsfn', source: '', examples: ex });
+  assert.ok(!b.error, b.error);
+  assert.deepEqual(b.spec, { kind: 'jsfn', vocab: { kind: 'js-function', names: ['f', 'g'], idents: ['a', 'b', 'len'], strings: [], numbers: ['1'] } });
+  assert.deepEqual(b.texts, ['function f(a) {\n  return a + 1;\n}', 'function g(b) {\n  return b.len;\n}']);
+  assert.deepEqual(b.rejected, [{ n: 3, why: 'unreadable' }, { n: 4, why: 'unreadable' }]);
+  for (const t of b.texts) assert.equal(judge(b.spec, t).verdict, 'ACCEPT');
+  const given = S.buildSpec({ kind: 'jsfn', source: JSON.stringify({ names: ['f'], idents: ['a'], numbers: ['1'] }), examples: ex });
+  assert.equal(given.grids.length, 1); assert.deepEqual(given.rejected.map((r) => r.why), ['does not fit the schema', 'unreadable', 'unreadable']);
+  assert.deepEqual(S.buildSpec({ kind: 'jsfn', source: '{nope', examples: ex }), { error: 'the vocabulary is not valid JSON' });
+  assert.match(S.buildSpec({ kind: 'jsfn', source: '{"names":[],"idents":["a"]}', examples: '' }).error, /names/);
+  assert.match(S.buildSpec({ kind: 'jsfn', source: '', examples: '' }).error, /names/);
+  const obj = S.buildSpec({ kind: 'jsfn', source: { names: ['f'], idents: ['a'] }, examples: 'function f(a) {\n  return a;\n}' });
+  assert.equal(obj.grids.length, 1, 'a vocabulary given as an object');
+  assert.deepEqual(S.splitExamples('jsfn', 'a\n\n b \n \nc'), [{ text: 'a' }, { text: 'b' }, { text: 'c' }]);
+  assert.match(S.buildSpec({ kind: 'nope' }).error, /json, template, dotcube or jsfn/);
+});

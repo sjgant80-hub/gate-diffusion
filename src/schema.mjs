@@ -6,6 +6,7 @@
 // The grammar it writes is never looser than what the stranger gave: every whole the gate allows is a whole their schema
 // allows (src/judge.mjs re-checks that independently). Pure and total: bad input returns { error } and never throws.
 import { lit, seq, alt, rep, chars, oneOf, int, words, obj, compileGrammar, tokenize } from './grammar.mjs';
+import { jsfnIR, jsfnVocab, canonicalFunction } from './jsfn.mjs';
 
 export const SAFE_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -_.:/@';
 export const RESERVED = Object.freeze(['await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default', 'delete', 'do', 'else', 'enum', 'export', 'extends', 'false', 'finally', 'for', 'function', 'if', 'implements', 'import', 'in', 'instanceof', 'interface', 'let', 'new', 'null', 'package', 'private', 'protected', 'public', 'return', 'static', 'super', 'switch', 'this', 'throw', 'true', 'try', 'typeof', 'var', 'void', 'while', 'with', 'yield', 'arguments', 'eval', 'undefined', 'NaN', 'Infinity']);
@@ -203,7 +204,7 @@ export function splitExamples(kind, text, source) {
     return t.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { try { return { value: JSON.parse(l) }; } catch { return { bad: l, why: 'not JSON' }; } });
   }
   if (/\n---\n/.test('\n' + t + '\n')) return ('\n' + t + '\n').split(/\n---\n/).map((s) => s.trim()).filter(Boolean).map((s) => ({ text: s }));
-  if (kind === 'dotcube') return t.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean).map((s) => ({ text: s }));
+  if (kind === 'dotcube' || kind === 'jsfn') return t.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean).map((s) => ({ text: s }));
   if (kind === 'template' && !String(source).includes('\n')) return t.split('\n').map((s) => s.trim()).filter(Boolean).map((s) => ({ text: s }));
   return [{ text: t }];
 }
@@ -225,11 +226,18 @@ export function buildSpec(input) {
       let v; try { v = typeof input.source === 'string' ? JSON.parse(input.source) : input.source; } catch { return { error: 'the vocabulary is not valid JSON' }; }
       const r = dotcubeToIR(v); if (r.error) return { error: r.error };
       ir = r.ir; spec = { kind, vocab: v };
-    } else return { error: 'kind must be json, template or dotcube' };
+    } else if (kind === 'jsfn') {
+      // small JavaScript functions: the vocabulary is given, or read off the examples (like a JSON schema read off examples)
+      let v = null; const src = typeof input.source === 'string' ? input.source.trim() : input.source;
+      if (src) { try { v = typeof src === 'string' ? JSON.parse(src) : src; } catch { return { error: 'the vocabulary is not valid JSON' }; } }
+      else v = jsfnVocab(ex.map((e) => canonicalFunction(e.text)).filter(Boolean));
+      const r = jsfnIR(v); if (r.error) return { error: r.error };
+      ir = r.ir; spec = { kind, vocab: v };
+    } else return { error: 'kind must be json, template, dotcube or jsfn' };
     const c = compileGrammar(ir); if (c.error) return { error: c.error };
     const machine = c.machine, grids = [], texts = [], rejected = [];
     ex.forEach((e, i) => {
-      const text = 'value' in e ? canonical(schema, e.value) : e.text;
+      const text = 'value' in e ? canonical(schema, e.value) : kind === 'jsfn' ? canonicalFunction(e.text) : e.text;
       if (text == null) { rejected.push({ n: i + 1, why: e.why || 'unreadable' }); return; }
       const g = tokenize(machine, text);
       if (!g) rejected.push({ n: i + 1, why: 'does not fit the schema' }); else { grids.push(g); texts.push(text); }

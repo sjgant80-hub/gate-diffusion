@@ -8,7 +8,7 @@ const LIVE = typeof requestAnimationFrame === 'function' && typeof document.crea
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SEALING = '<span class="tag gd">sealing now</span>';
-const S = { run: null, verdicts: [], crystal: null, be: null, specs: {}, models: {}, mine: null, minted: [], stop: false, busy: false };
+const S = { run: null, run2: null, verdicts: [], verdicts1: [], crystal: null, be: null, specs: {}, models: {}, corpora: {}, mine: null, minted: [], stop: false, busy: false };
 const pct = (x) => (typeof x === 'number' ? `${(100 * x).toFixed(1)}%` : '—');
 const f2 = (x) => (typeof x === 'number' ? x.toFixed(2) : '—');
 
@@ -69,13 +69,24 @@ async function backend() {
   if (!S.be) S.be = NN.cpuBackend;
   return S.be;
 }
-const deviceName = () => (S.be && S.be.name === 'webgpu' ? 'WebGPU (your graphics chip)' : 'CPU (no WebGPU in this browser)');
+const deviceName = () => (S.be && S.be.name === 'webgpu' ? `WebGPU (your graphics chip${S.be.draw ? ', lattice draw included' : ''})` : 'CPU (no WebGPU in this browser)');
 
 // ---- schemas and the networks the sealed run trained --------------------------------------------------------------------
 function presetSpec(id) {
   if (S.specs[id]) return S.specs[id];
-  const p = PRESET.PRESETS[id], b = SCHEMA.buildSpec({ kind: p.kind, source: p.source, examples: '', oracle: p.oracle, lang: p.lang });
+  const p = PRESET.PRESETS[id]; if (!p) return null;
+  const b = SCHEMA.buildSpec({ kind: p.kind, source: p.source, examples: '', oracle: p.oracle, lang: p.lang });
   return (S.specs[id] = b.error ? null : b);
+}
+// a real preset's gate comes from its model bundle, which carries the schema it was trained under
+async function specOf(id) {
+  if (S.specs[id]) return S.specs[id];
+  if (PRESET.PRESETS[id]) return presetSpec(id);
+  const raw = await getJSON(`data/models/${id}.json`), u = raw ? BUNDLE.unpack(raw) : null; if (!u || u.error) return null;
+  const b = SCHEMA.buildSpec({ kind: u.spec.kind, source: u.spec.source, examples: '' });
+  if (b.error) return null;
+  S.models[id] = DENOISER.loadDenoiser(u.saved);
+  return (S.specs[id] = b);
 }
 async function presetModel(id) {
   if (id in S.models) return S.models[id];
@@ -105,7 +116,7 @@ async function race(which) {
   if (S.busy) return; S.busy = true; $('mint').disabled = true;
   try {
     const id = which || $('preset').value, mine = id === 'mine' && S.mine;
-    const b = mine ? { spec: S.mine.spec, machine: S.mine.machine } : presetSpec(id);
+    const b = mine ? { spec: S.mine.spec, machine: S.mine.machine } : await specOf(id);
     if (!b) { $('raceOut').textContent = 'That schema did not compile.'; return; }
     const be = await backend(), net = mine ? S.mine.net : await presetModel(id), m = b.machine, play = $('slowmo').checked ? 140 : 0, seed = (Math.random() * 1e9) >>> 0;
     if (!net) { $('raceOut').textContent = 'The trained network for this schema could not be loaded; train your own below.'; return; }
@@ -130,16 +141,19 @@ async function race(which) {
     } });
     comp2 += now() - t; gridDraw($('aGrid'), m, a.grids[0], []);
     $('aFoot').innerHTML = `<b>${comp2.toFixed(0)} ms</b> compute · ${a.stats.forwards} network calls · <b>${(comp2 / Math.max(dMs, 1e-3)).toFixed(1)}×</b> the diffusion time`;
-    $('raceOut').textContent = `Device: ${deviceName()}. ${play ? 'Playback holds each network call on screen for 140 ms; the timers count compute only.' : 'Playback off: full speed.'} Network: ${mine ? 'yours' : 'trained in the sealed run (seed 101)'}.`;
+    $('raceOut').textContent = `Device: ${deviceName()}; lattice draw on ${d.stats.draw === 'batch' ? 'the GPU' : 'the CPU'}. ${play ? 'Playback holds each network call on screen for 140 ms; the timers count compute only.' : 'Playback off: full speed.'} Network: ${mine ? 'yours' : 'trained in the sealed run (seed 101)'}.`;
   } catch (e) { $('raceOut').textContent = `Stopped: ${String(e && e.message || e)}`; }
   finally { S.busy = false; $('mint').disabled = false; }
 }
 
 // ---- your own schema: check, train, mint, export ----------------------------------------------------------------------------
-const STRANGER = { invoice: 1, recipe: 1, sql: 1 };
+const STRANGER = { invoice: 1, recipe: 1, sql: 1 }, STRANGER2 = { healthcheck: 1, build: 1, functions: 1 }, REALS = ['npm', 'pyproject', 'compose', 'js'];
+// a real corpus, loaded once (its schema and its sealed split)
+async function corpus(id) { if (!(id in S.corpora)) S.corpora[id] = await getJSON(`data/corpus/${id}.corpus.json`); return S.corpora[id]; }
 async function fillSample() {
   const v = $('sample').value; if (!v) return;
-  if (STRANGER[v]) { const s = await getJSON(`data/stranger/${v}.json`); if (!s) { $('checkOut').textContent = 'That set could not be loaded.'; return; } $('kind').value = s.kind; $('src').value = s.source; $('ex').value = s.examples; }
+  if (STRANGER[v] || STRANGER2[v]) { const s = await getJSON(`data/${STRANGER2[v] ? 'stranger2' : 'stranger'}/${v}.json`); if (!s) { $('checkOut').textContent = 'That set could not be loaded.'; return; } $('kind').value = s.kind; $('src').value = s.source; $('ex').value = s.examples; }
+  else if (REALS.includes(v)) { const d = await corpus(v); if (!d) { $('checkOut').textContent = 'That corpus could not be loaded.'; return; } const k = REAL.REAL[v].kind; $('kind').value = k; $('src').value = JSON.stringify(d.schema, null, 1); $('ex').value = REAL.corpusExamples(PROTOCOL2.shuffleOf(d.train, (Math.random() * 1e9) >>> 0).slice(0, 600), k); }
   else { const p = PRESET.PRESETS[v]; $('kind').value = p.kind; $('src').value = p.source; $('ex').value = PRESET.joinExamples(v, PRESET.examples(v, 400, (Math.random() * 1e9) >>> 0)); }
   $('checkOut').textContent = 'Loaded. Press Check, then Train.';
 }
@@ -150,6 +164,8 @@ async function loadFiles() {
     let j = null; try { j = JSON.parse(s); } catch { j = null; }
     if (j && !Array.isArray(j) && typeof j === 'object' && (j.$schema || j.properties || j.type === 'object')) { $('kind').value = 'json'; $('src').value = s; }
     else if (j && typeof j === 'object' && Array.isArray(j.clusters)) { $('kind').value = 'dotcube'; $('src').value = s; }
+    else if (j && typeof j === 'object' && Array.isArray(j.idents) && Array.isArray(j.names)) { $('kind').value = 'jsfn'; $('src').value = s; }
+    else if (/^\s*function\s+\w+\s*\(/.test(s)) { $('kind').value = 'jsfn'; exParts.push(s.split(/\n\s*\n/).join('\n\n')); continue; }
     else if (/\{\{[^}]+\}\}/.test(s)) { $('kind').value = 'template'; $('src').value = s; }
     else exParts.push(s);
   }
@@ -193,7 +209,7 @@ async function trainMine() {
     } });
     const h = await DIFFUSE.heldOut(be, net, m, held, { seed: 5 });
     drawCurve(curve);
-    const spec = { ...b.spec, source: b.spec.kind === 'json' ? JSON.stringify(b.schema) : b.spec.kind === 'dotcube' ? JSON.stringify(b.spec.vocab) : b.spec.template };
+    const spec = { ...b.spec, source: b.spec.kind === 'json' ? JSON.stringify(b.schema) : b.spec.kind === 'dotcube' || b.spec.kind === 'jsfn' ? JSON.stringify(b.spec.vocab) : b.spec.template };
     S.mine = { spec: b.spec, bundleSpec: { kind: spec.kind, source: spec.source, lang: spec.lang || null, oracle: spec.oracle || null }, machine: m, net, texts: new Set(b.texts.slice(0, n - hold)), meta: { steps: tr.steps, seconds: +tr.seconds.toFixed(1), heldOut: h, examples: n, device: be.name, made: new Date().toISOString() } };
     $('trainOut').innerHTML = `<span class="pass">Trained:</span> ${tr.steps} steps in ${tr.seconds.toFixed(1)} s on ${esc(deviceName())}. On ${hold} examples it never saw, it pays ${h.model.toFixed(3)} nats a choice against ${h.uniform.toFixed(3)} for the gate alone (×${(h.model / Math.max(h.uniform, 1e-9)).toFixed(2)}).`;
     for (const id of ['mintMine', 'race2', 'dlBundle', 'dlMinter']) $(id).disabled = false;
@@ -275,6 +291,23 @@ async function sealUnit(key) {
   return r.error ? `error: ${r.error}` : 'ok';
 }
 
+// one unit of ROUND 2's sealed run (scripts/headless.mjs units2): a real preset on a seed, the tiny-pool ablation of a real
+// preset, a round-2 stranger set, or round 1's frozen synthetic preset on a seed; posted to /unit2/<key>
+async function sealUnit2(key) {
+  const be = await backend(), [kind, a, b] = key.split('_'), P2 = PROTOCOL2.PROTOCOL2;
+  if (be && typeof be.trim === 'function') be.trim();
+  let r;
+  try {
+    if (kind === 'real') r = await PROTOCOL2.runReal(be, a, Number(b), await corpus(a), { keepModels: true });
+    else if (kind === 'tiny') r = await PROTOCOL2.runTiny(be, a, await corpus(a), {});
+    else if (kind === 'frozen') r = await PROTOCOL.runPreset(be, a, Number(b), {});
+    else { const s = await getJSON(`data/stranger2/${a}.json`); r = await PROTOCOL.runStranger(be, s, P2.seeds[P2.strangers.indexOf(a) % P2.seeds.length], {}); }
+  } catch (e) { r = kind === 'stranger2' ? { name: a, error: String(e && e.message || e) } : { id: a, seed: Number(b) || P2.tinySeed, error: String(e && e.message || e) }; }
+  if (r.model) { const d = await corpus(r.id); await fetch(`/model/${r.id}`, { method: 'POST', body: JSON.stringify(BUNDLE.pack({ kind: REAL.REAL[r.id].kind, source: JSON.stringify(d.schema), lang: null, oracle: null }, r.model, { seed: r.seed, steps: r.train.steps, seconds: r.train.seconds }, { half: true })) }); delete r.model; }
+  await fetch(`/unit2/${key}`, { method: 'POST', body: JSON.stringify({ ...r, backend: be && be.name, drawCheck: be && be.drawCheck }) });
+  return r.error ? `error: ${r.error}` : 'ok';
+}
+
 // ---- start --------------------------------------------------------------------------------------------------------------
 const ready = (async () => {
   const published = await getJSON('data/published.json');
@@ -303,9 +336,9 @@ const ready = (async () => {
   setInterval(flicker, 90);
   const pre = $('preload');
   if (pre) { try { if (useBundle(JSON.parse(pre.textContent), 'inside this offline minter')) { $('preset').value = 'mine'; } } catch { /* the presets still race */ } }
-  const sp = presetSpec($('preset').value); if (sp) { gridInit($('dGrid'), sp.machine.L); gridInit($('aGrid'), sp.machine.L); }
-  $('preset').addEventListener('change', () => { const id = $('preset').value, b = id === 'mine' ? S.mine : presetSpec(id); if (b) { gridInit($('dGrid'), b.machine.L); gridInit($('aGrid'), b.machine.L); } $('dOut').textContent = ''; });
+  const sp = await specOf($('preset').value); if (sp) { gridInit($('dGrid'), sp.machine.L); gridInit($('aGrid'), sp.machine.L); }
+  $('preset').addEventListener('change', async () => { const id = $('preset').value, b = id === 'mine' ? S.mine : await specOf(id); if (b) { gridInit($('dGrid'), b.machine.L); gridInit($('aGrid'), b.machine.L); } $('dOut').textContent = ''; });
   await backend(); $('raceOut').textContent = `Device: ${deviceName()}. Press Mint from noise.`;
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
-window.__build = { ready, S, render, rejudge, race, rerun, sealUnit, K: { GRAMMAR, SCHEMA, JUDGE, DENOISER, DIFFUSE, PRESET, BUNDLE, PROTOCOL, CLAIMS, NN, GPU } };
+window.__build = { ready, S, render, rejudge, race, rerun, sealUnit, sealUnit2, K: { GRAMMAR, SCHEMA, JUDGE, DENOISER, DIFFUSE, PRESET, BUNDLE, PROTOCOL, CLAIMS, NN, GPU, JSFN, DRAW, REAL, PROTOCOL2, CLAIMS2 } };

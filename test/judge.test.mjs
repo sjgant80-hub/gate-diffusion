@@ -84,3 +84,29 @@ test('judge: verdicts and findings for every kind, femto-cube\'s oracle included
   const hostile = { get kind() { throw new Error('no'); } };
   assert.deepEqual(judge(hostile, 'x'), { verdict: 'REJECT', findings: ['judge-error'] });
 });
+
+import { checkFunction } from '../src/judge.mjs';
+test('checkFunction: a small JavaScript function read back against its vocabulary, with no code of the gate', () => {
+  const vocab = { names: ['f', 'isX'], idents: ['a', 'b', 'len'], strings: ['x y', ''], numbers: ['0', '1.5'] };
+  const ok = (t) => assert.deepEqual(checkFunction(vocab, t), [], t);
+  ok("function isX(a, b) {\n  return typeof a === 'x y' && !b.len;\n}"); ok('function f() {\n  return 0;\n}'); ok("function f(len) {\n  return new a(len, '')[1.5];\n}");
+  ok('function f(a) {\n  return void this.a instanceof b in a;\n}'); ok('function f(a, a) {\n  return null || undefined || true || false;\n}');
+  assert.deepEqual(checkFunction(vocab, 'function g() {\n  return 0;\n}'), ['name g not in the vocabulary']);
+  assert.deepEqual(checkFunction(vocab, 'function f(c) {\n  return 0;\n}'), ['parameter c not in the vocabulary']);
+  assert.deepEqual(checkFunction(vocab, 'function f(this) {\n  return 0;\n}'), ['js-syntax', 'parameter this not in the vocabulary']);
+  assert.deepEqual(checkFunction({ ...vocab, idents: ['a', 'new'] }, 'function f(new) {\n  return a;\n}'), ['js-syntax', 'parameter new not in the vocabulary']);
+  assert.deepEqual(checkFunction(vocab, 'function f(a) {\n  return c;\n}'), ['word c not in the vocabulary']);
+  assert.deepEqual(checkFunction(vocab, "function f(a) {\n  return 'zz';\n}"), ["string 'zz' not in the vocabulary"]);
+  assert.deepEqual(checkFunction(vocab, 'function f(a) {\n  return 7;\n}'), ['number 7 not in the vocabulary']);
+  assert.deepEqual(checkFunction(vocab, "function f(a) {\n  return 'x y;\n}"), ['js-syntax', 'unclosed string']);
+  assert.deepEqual(checkFunction(vocab, 'function f(a) {\n  return a +;\n}'), ['js-syntax']);
+  assert.deepEqual(checkFunction(vocab, 'function f(a) {\n  return "x y";\n}'), ['word x not in the vocabulary', 'word y not in the vocabulary', 'a character the format does not use']);
+  assert.deepEqual(checkFunction(vocab, 'function f(a) {\n  return a\\u0061;\n}'), ['word u0061 not in the vocabulary', 'a character the format does not use']);
+  assert.deepEqual(checkFunction(vocab, 'function f(a){return a;}'), ['not-a-single-return-function']);
+  assert.deepEqual(checkFunction(vocab, 'function f(a) {\n  return a;\n}\n'), ['not-a-single-return-function']);
+  assert.deepEqual(checkFunction(vocab, 'function f(a) {\n  return a;\n  return b;\n}'), ['not-a-single-return-function']);
+  assert.deepEqual(checkFunction(null, 'x'), ['unreadable']); assert.deepEqual(checkFunction(vocab, 5), ['unreadable']);
+  assert.deepEqual(checkFunction({ names: 'f', idents: ['a'] }, 'function f(a) {\n  return a;\n}'), ['name f not in the vocabulary']);
+  assert.deepEqual(judge({ kind: 'jsfn', vocab }, 'function f() {\n  return 0;\n}'), { verdict: 'ACCEPT', findings: [] });
+  assert.deepEqual(judge({ kind: 'jsfn', vocab }, 'function f() {\n  return 9;\n}'), { verdict: 'REJECT', findings: ['number 9 not in the vocabulary'] });
+});

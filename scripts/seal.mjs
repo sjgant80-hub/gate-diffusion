@@ -6,9 +6,12 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const sha = (b) => createHash('sha256').update(b).digest('hex');
-// every file that can change a result: the kernels, the claims, the stranger sets, the vendored engines and the WebGPU gemm
+// every file that can change a result: the kernels, the claims, the stranger sets, the real corpora (round 2), the vendored
+// engines and the WebGPU backend (gemm and lattice draw)
 export const sealed = () => [...readdirSync('src').filter((f) => f.endsWith('.mjs')).sort().map((f) => `src/${f}`), 'CLAIMS.md',
   ...readdirSync('data/stranger').filter((f) => f.endsWith('.json')).sort().map((f) => `data/stranger/${f}`),
+  ...readdirSync('data/stranger2').filter((f) => f.endsWith('.json')).sort().map((f) => `data/stranger2/${f}`),
+  ...readdirSync('data/corpus').filter((f) => f.endsWith('.json')).sort().map((f) => `data/corpus/${f}`),
   'vendor/stitch/nn.mjs', 'vendor/stitch/kernel.mjs', 'vendor/femto/validate.mjs', 'page/gpu.mjs'];
 if (process.argv[1] && process.argv[1].endsWith('seal.mjs')) {
   if (process.argv[2] === '--check') {
@@ -18,6 +21,6 @@ if (process.argv[1] && process.argv[1].endsWith('seal.mjs')) {
     process.exit(changed.length ? 1 : 0);
   }
   const files = Object.fromEntries(sealed().map((f) => { const b = readFileSync(f); if (b.includes(13)) throw new Error(`${f} has a carriage return: the seal hashes LF bytes only`); return [f, sha(b)]; }));
-  writeFileSync('SEAL.json', JSON.stringify({ v: 'gate-diffusion-seal/1', note: 'every file that can change a result, frozen before the sealed run', files }, null, 1) + '\n');
+  writeFileSync('SEAL.json', JSON.stringify({ v: 'gate-diffusion-seal/2', note: 'every file that can change a result, frozen before the round-2 sealed run (round 1 sealed f5bdb68eaa8b)', files }, null, 1) + '\n');
   console.log(`SEAL.json: ${Object.keys(files).length} files · seal sha256 ${sha(readFileSync('SEAL.json')).slice(0, 12)}`);
 }

@@ -15,9 +15,9 @@ export const KERNELS = [
   // byte for byte; then this repository's own kernels, each importing only from the ones above it; then the WebGPU gemm
   ['CRYSTAL', 'vendor/house/crystal.js'], ['HOUSE', 'vendor/house/house.js'],
   ['KERNEL', 'vendor/stitch/kernel.mjs'], ['NN', 'vendor/stitch/nn.mjs'], ['VALIDATE', 'vendor/femto/validate.mjs'],
-  ['GRAMMAR', 'src/grammar.mjs'], ['SCHEMA', 'src/schema.mjs'], ['JUDGE', 'src/judge.mjs'], ['DENOISER', 'src/denoiser.mjs'],
-  ['DIFFUSE', 'src/diffuse.mjs'], ['PRESET', 'src/presets.mjs'], ['BUNDLE', 'src/bundle.mjs'], ['PROTOCOL', 'src/protocol.mjs'],
-  ['CLAIMS', 'src/claims.mjs'], ['GPU', 'page/gpu.mjs'],
+  ['GRAMMAR', 'src/grammar.mjs'], ['JSFN', 'src/jsfn.mjs'], ['SCHEMA', 'src/schema.mjs'], ['JUDGE', 'src/judge.mjs'], ['DENOISER', 'src/denoiser.mjs'],
+  ['DRAW', 'src/draw.mjs'], ['DIFFUSE', 'src/diffuse.mjs'], ['PRESET', 'src/presets.mjs'], ['REAL', 'src/real.mjs'], ['BUNDLE', 'src/bundle.mjs'],
+  ['PROTOCOL', 'src/protocol.mjs'], ['PROTOCOL2', 'src/protocol2.mjs'], ['CLAIMS', 'src/claims.mjs'], ['CLAIMS2', 'src/claims2.mjs'], ['GPU', 'page/gpu.mjs'],
 ];
 // what bake() writes into the page: these ids, and every data-bind
 export const BAKED = ['facet', 'receipts', 'claimStack', 'perPreset', 'trace'];

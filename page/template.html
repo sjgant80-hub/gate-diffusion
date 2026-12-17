@@ -27,10 +27,18 @@
     <div class="glass race" id="race">
       <div class="row racebar">
         <label>Schema<select id="preset" aria-label="Which schema to mint">
-          <option value="package">package.json manifest</option>
-          <option value="service">Service deployment config</option>
-          <option value="code">JavaScript function</option>
+          <optgroup label="Trained on real data">
+          <option value="npm">package.json (npm)</option>
+          <option value="compose">docker-compose service</option>
+          <option value="pyproject">pyproject.toml (PyPI)</option>
+          <option value="js">JavaScript function</option>
+          </optgroup>
+          <optgroup label="Round 1 (synthetic)">
+          <option value="package">package.json, synthetic</option>
+          <option value="service">Service config, synthetic</option>
+          <option value="code">JS template, synthetic</option>
           <option value="dotcube">Konomi dot-cube block</option>
+          </optgroup>
         </select></label>
         <button id="mint" class="btn primary" type="button">Mint from noise</button>
         <label class="slow"><input id="slowmo" type="checkbox" checked> playback</label>
@@ -52,8 +60,8 @@
     <h2 class="claim reveal">Train a generator on <b>your own data.</b></h2>
     <div class="glass reveal" id="trainer">
       <div class="row">
-        <label>What you bring<select id="kind"><option value="json">JSON (schema optional)</option><option value="template">Code template</option><option value="dotcube">Konomi dot-cube vocabulary</option></select></label>
-        <label>Start from<select id="sample"><option value="">your own (paste or load)</option><option value="package">package.json set</option><option value="service">service config set</option><option value="code">JavaScript function set</option><option value="dotcube">dot-cube block set</option><option value="invoice">invoice lines (own schema)</option><option value="recipe">recipe cards (no schema)</option><option value="sql">SQL query template</option></select></label>
+        <label>What you bring<select id="kind"><option value="json">JSON (schema optional)</option><option value="jsfn">JavaScript functions (vocabulary optional)</option><option value="template">Code template</option><option value="dotcube">Konomi dot-cube vocabulary</option></select></label>
+        <label>Start from<select id="sample"><option value="">your own (paste or load)</option><optgroup label="Real corpora"><option value="npm">npm package.json (real)</option><option value="compose">docker-compose services (real)</option><option value="pyproject">pyproject.toml (real)</option><option value="js">JavaScript functions (real)</option><option value="healthcheck">compose healthchecks, your schema</option><option value="build">compose build blocks, no schema</option><option value="functions">your own functions, no vocabulary</option></optgroup><optgroup label="Round 1 (synthetic)"><option value="package">package.json set</option><option value="service">service config set</option><option value="code">JavaScript template set</option><option value="dotcube">dot-cube block set</option><option value="invoice">invoice lines</option><option value="recipe">recipe cards</option><option value="sql">SQL queries</option></optgroup></select></label>
         <label>Load files<input id="files" type="file" multiple accept=".json,.jsonl,.txt,.md,.sql,.js"></label>
       </div>
       <div class="two tin">

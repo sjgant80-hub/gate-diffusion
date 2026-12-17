@@ -9,16 +9,24 @@
 //                                                    a unit that hangs past its timeout is run once more in a new browser
 //                                                    (the attempt is recorded); then data/run.json is assembled in the
 //                                                    protocol's order. Units already on file are kept.
+//   node scripts/headless.mjs units2                 ROUND 2's sealed run, the same way: the real presets on every seed,
+//                                                    the round-2 stranger sets, the tiny-pool ablation, round 1's frozen
+//                                                    presets (data/run2-units/ → data/run2.json). Before each unit the
+//                                                    machine's CPU load is sampled (5 readings over 10 s); a timed unit
+//                                                    waits, up to 30 min, for it to be quiet (≤ PROTOCOL2.quietLoad %),
+//                                                    and the load it ran under is written into its record.
 // Served by scripts/record-serve.mjs on 127.0.0.1:8818.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROTOCOL } from '../src/protocol.mjs';
+import { PROTOCOL2 } from '../src/protocol2.mjs';
+import { execFileSync } from 'node:child_process';
 
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => existsSync(p));
 const [, , mode = 'probe', expr = '', urlArg] = process.argv;
-const BASE = 'http://127.0.0.1:8818/', PORT = 9341, UNIT_TIMEOUT = 45 * 60 * 1000;
+const BASE = `http://127.0.0.1:${process.env.GD_PORT || 8818}/`, PORT = Number(process.env.GD_DEBUG_PORT || 9341), UNIT_TIMEOUT = 45 * 60 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 if (!CHROME) { console.error('no Chrome found'); process.exit(2); }
 
@@ -43,6 +51,48 @@ async function launch(url) {
 }
 const withTimeout = (p, ms) => Promise.race([p, sleep(ms).then(() => { throw new Error(`no answer in ${Math.round(ms / 60000)} min`); })]);
 
+// the machine's CPU load now: the mean of 5 readings over about 10 s (Windows: the processor's LoadPercentage)
+function loadNow() {
+  const xs = [];
+  for (let k = 0; k < 5; k++) { try { xs.push(Number(execFileSync('powershell', ['-NoProfile', '-Command', '(Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average'], { encoding: 'utf8' }).trim())); } catch { /* skip a reading */ } }
+  return xs.length ? Math.round(xs.reduce((a, x) => a + x, 0) / xs.length) : null;
+}
+async function quiet(limit, maxMin) {
+  const t0 = Date.now(); let l = loadNow();
+  while ((l === null || l > limit) && Date.now() - t0 < maxMin * 60000) { console.log(`  machine at ${l}% CPU: waiting for ≤ ${limit}%`); await sleep(30000); l = loadNow(); }
+  return { before: l, waitedSeconds: Math.round((Date.now() - t0) / 1000) };
+}
+if (mode === 'units2') {
+  const P = PROTOCOL2, only = expr ? expr.split(',') : null;
+  const keys = [...P.presets.flatMap((id) => P.seeds.map((s) => `real_${id}_${s}`)), ...P.strangers.map((n) => `stranger2_${n}`), ...P.presets.map((id) => `tiny_${id}`), ...P.frozen.presets.flatMap((id) => P.frozen.seeds.map((s) => `frozen_${id}_${s}`))];
+  const file = (k) => `data/run2-units/${k}.json`, t0 = Date.now();
+  for (const key of keys) {
+    if (only && !only.includes(key)) continue;
+    if (existsSync(file(key))) { console.log(`${key}: on file`); continue; }
+    let done = false;
+    for (let attempt = 1; attempt <= 2 && !done; attempt++) {
+      const load = await quiet(P.quietLoad, key.startsWith('real_') ? 30 : 0), t = Date.now(); let b = null;
+      try {
+        b = await launch(BASE + '?seal=1');
+        const be = await b.evaluate('JSON.stringify({ name: window.__build.S.be && window.__build.S.be.name, draw: window.__build.S.be && window.__build.S.be.drawCheck })');
+        console.log(`${key}: attempt ${attempt} on ${be}, load ${load.before}%…`);
+        const out = await withTimeout(b.evaluate(`window.__build.sealUnit2(${JSON.stringify(key)})`), UNIT_TIMEOUT);
+        const u = JSON.parse(readFileSync(file(key), 'utf8')); u.attempts = attempt; u.unitSeconds = Math.round((Date.now() - t) / 1000); u.load = { ...load, after: loadNow() };
+        writeFileSync(file(key), JSON.stringify(u, null, 1) + '\n');
+        console.log(`${key}: ${out} in ${u.unitSeconds} s (load after ${u.load.after}%)`); done = true;
+      } catch (e) { console.log(`${key}: attempt ${attempt} stopped: ${String(e && e.message || e)}`); }
+      if (b) await b.close();
+    }
+    if (!done) { const [kind, a, s] = key.split('_'), err = 'the unit did not finish in two attempts'; writeFileSync(file(key), JSON.stringify(kind === 'stranger2' ? { name: a, error: err, attempts: 2 } : { id: a, seed: Number(s) || P.tinySeed, error: err, attempts: 2 }, null, 1) + '\n'); }
+  }
+  if (only) process.exit(0);
+  const read = (k) => JSON.parse(readFileSync(file(k), 'utf8')), group = (pre) => keys.filter((k) => k.startsWith(pre)).map(read);
+  const all = keys.map(read);
+  const run = { v: 'gate-diffusion-run/2', protocol: P, backend: all.find((u) => u.backend)?.backend || null, drawCheck: all.find((u) => u.drawCheck)?.drawCheck || null, driver: 'unit by unit, a fresh headless Chrome per unit (scripts/headless.mjs units2); CPU load sampled before each unit, timed units wait for a quiet machine', presets: group('real_'), strangers: group('stranger2_'), tiny: group('tiny_'), frozen: group('frozen_'), seconds: Math.round(all.reduce((a, u) => a + (u.unitSeconds || 0), 0)), madeAt: new Date().toISOString() };
+  writeFileSync('data/run2.json', JSON.stringify(run, null, 1) + '\n');
+  console.log(`data/run2.json assembled: ${all.length} units, ${((Date.now() - t0) / 60000).toFixed(0)} min this session`);
+  process.exit(0);
+}
 if (mode === 'units') {
   const keys = [...PROTOCOL.presets.flatMap((id) => PROTOCOL.seeds.map((s) => `preset_${id}_${s}`)), 'stranger_invoice', 'stranger_recipe', 'stranger_sql'];
   const file = (k) => `data/run-units/${k}.json`, t0 = Date.now();

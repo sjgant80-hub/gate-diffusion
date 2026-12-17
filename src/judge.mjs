@@ -92,6 +92,33 @@ export function readDotcube(vocab, text) {
   return out;
 }
 
+// checkFunction(vocab, text) → findings: a small JavaScript function read back with code of its own (no import from the
+// gate's jsfn.mjs): its shape, the JavaScript engine's own parser, and every word, string and number against the vocabulary
+const FN_SHAPE = /^function ([A-Za-z_$][\w$]*)\(((?:[A-Za-z_$][\w$]*)(?:, [A-Za-z_$][\w$]*)*)?\) \{\n {2}return ([^\n]+);\n\}$/;
+const FN_WORDS = new Set(['typeof', 'void', 'new', 'this', 'null', 'undefined', 'true', 'false', 'instanceof', 'in']);
+export function checkFunction(vocab, text) {
+  if (!isObj(vocab) || typeof text !== 'string') return ['unreadable'];
+  const m = text.match(FN_SHAPE); if (!m) return ['not-a-single-return-function'];
+  const out = [], list = (k) => new Set(Array.isArray(vocab[k]) ? vocab[k].map(String) : []), idents = list('idents');
+  if (!parsesAsJs(text)) out.push('js-syntax');
+  if (!list('names').has(m[1])) out.push(`name ${m[1]} not in the vocabulary`);
+  const params = m[2] ? m[2].split(', ') : [];
+  for (const p of params) if (!idents.has(p) || FN_WORDS.has(p)) out.push(`parameter ${p} not in the vocabulary`);
+  // the body: strings first (cut out), then numbers and words
+  const body = m[3], strings = list('strings'), numbers = list('numbers');
+  let rest = '';
+  for (let i = 0; i < body.length;) {
+    if (body[i] === "'") { const j = body.indexOf("'", i + 1); if (j < 0) { out.push('unclosed string'); break; } const s = body.slice(i + 1, j); if (!strings.has(s)) out.push(`string '${s}' not in the vocabulary`); rest += ' '; i = j + 1; }
+    else { rest += body[i]; i++; }
+  }
+  for (const w of rest.match(/[A-Za-z_$][\w$]*|\d+(?:\.\d+)?/g) || []) {
+    if (/^\d/.test(w)) { if (!numbers.has(w)) out.push(`number ${w} not in the vocabulary`); }
+    else if (!FN_WORDS.has(w) && !idents.has(w)) out.push(`word ${w} not in the vocabulary`);
+  }
+  if (/["`\\]/.test(rest)) out.push('a character the format does not use');
+  return out;
+}
+
 /** judge(spec, text) → { verdict, findings } — the independent re-check every minted structure must pass */
 export function judge(spec, text) {
   try {
@@ -105,6 +132,7 @@ export function judge(spec, text) {
       if (!matchTemplate(spec.template, text)) findings.push('template-mismatch');
       if (spec.lang === 'js' && !parsesAsJs(text)) findings.push('js-syntax');
     } else if (spec.kind === 'dotcube') findings.push(...readDotcube(spec.vocab, text));
+    else if (spec.kind === 'jsfn') findings.push(...checkFunction(spec.vocab, text));
     else return { verdict: 'REJECT', findings: ['unknown-kind'] };
     return { verdict: findings.length ? 'REJECT' : 'ACCEPT', findings };
   } catch { return { verdict: 'REJECT', findings: ['judge-error'] }; }

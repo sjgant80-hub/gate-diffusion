@@ -10,7 +10,7 @@
 // choice for is always among the surest. The eighth step keeps everything. So every grid that leaves this file is valid.
 import { mulberry32 } from '../vendor/stitch/kernel.mjs';
 import { adamStep, lrAt } from '../vendor/stitch/nn.mjs';
-import { allowed, viterbi, sample, backTable, nextAllowed, advance } from './grammar.mjs';
+import { allowed, viterbi, sample, backTable, nextAllowed, advance, accepts } from './grammar.mjs';
 import { denoiserForward, denoiserBackward, denoiserParams } from './denoiser.mjs';
 
 // how many choice cells should be settled once step s of S is done (a cosine schedule: few early, many late)
@@ -46,13 +46,45 @@ export async function diffuseGrids(be, net, m, N, opt = {}) {
   const commits = Array.from({ length: N }, () => new Int32Array(L).fill(-1));
   const stats = { forwards: 0, gateRemasks: 0, forced: 0, steps: S };
   const trace = [], choiceTotal = new Array(N).fill(-1), choiceDone = new Array(N).fill(0);
-  for (let s = 1; s <= S; s++) {
+  const useBatch = opt.gpuDraw !== false && !!be && typeof be.draw === 'function';
+  stats.batchDraws = 0; stats.drawFallbacks = 0; stats.draw = useBatch && gate && !opt.greedy ? 'batch' : 'cpu';
+  let s = 1;
+  // cells the gate leaves one token for are filled free; the schedule spends its budget on cells with a real choice
+  const commitStep = (r, props) => {
+    const c = commits[r];
+    if (choiceTotal[r] < 0) choiceTotal[r] = props.filter((x) => !x[3]).length;
+    const free = props.filter((x) => x[3]), open = props.filter((x) => !x[3]).sort((a, b) => b[2] - a[2]);
+    const want = s === S ? open.length : Math.min(open.length, Math.max(1, scheduleCount(choiceTotal[r], s, S) - choiceDone[r]));
+    for (const [i, y] of free) { c[i] = y; stats.forced++; }
+    for (const [i, y] of open.slice(0, want)) { c[i] = y; choiceDone[r]++; }
+  };
+  for (; s <= S; s++) {
     let logits = null;
     if (net) { const out = await denoiserForward(be, net, inputIds(commits, L, V), N); if (!out) throw Object.assign(new Error('the network could not run'), { fatal: true }); logits = out.logits; stats.forwards++; }
     const events = [];
+    // the lattice draw for every grid at once on the backend (the graphics chip), when it offers one: each grid it returns is
+    // re-checked here (it must agree with every committed cell and be a whole the gate accepts); a grid that is not is
+    // drawn again on the CPU, and counted
+    let batch = null;
+    if (gate && !opt.greedy && useBatch) {
+      const seeds = commits.map(() => Math.floor(rng() * 4294967296) >>> 0);
+      batch = await be.draw(m, commits, logits || new Float32Array(N * L * V), temp, seeds);
+      stats.batchDraws++;
+    }
     for (let r = 0; r < N; r++) {
       const c = commits[r], cells = masked(c);
       if (!cells.length) continue;
+      const got = batch && batch[r];
+      if (got && accepts(m, got.grid) && c.every((t, i) => t < 0 || t === got.grid[i])) {
+        const props = [];
+        for (const i of cells) {
+          if (logits && got.bad[i]) { stats.gateRemasks++; if (r === 0) { let am = 0; for (let t = 1; t < V; t++) if (logits[(r * L + i) * V + t] > logits[(r * L + i) * V + am]) am = t; events.push({ cell: i, kind: 'gate', token: am }); } }
+          props.push([i, got.grid[i], (got.choices[i] === 1 ? 1 : got.conf[i]) + rng() * 1e-6, got.choices[i] === 1]);
+        }
+        commitStep(r, props);
+        continue;
+      }
+      if (batch) stats.drawFallbacks++;
       if (!gate) {
         const want = s === S ? cells.length : Math.max(1, scheduleCount(L, s, S) - (L - cells.length));
         const props = cells.map((i) => { const p = restrictedProbs(logits, (r * L + i) * V, V, new Uint8Array(V).fill(1), 0, temp), y = draw(p, rng); return [i, y, p[y]]; }).sort((a, b) => b[2] - a[2]);
@@ -73,12 +105,7 @@ export async function diffuseGrids(be, net, m, N, opt = {}) {
         const p = choices === 1 ? 1 : restrictedProbs(logits, (r * L + i) * V, V, A, i * V, temp)[grid[i]];
         props.push([i, grid[i], p + rng() * 1e-6, choices === 1]);
       }
-      // cells the gate leaves one token for are filled free; the schedule spends its budget on cells with a real choice
-      if (choiceTotal[r] < 0) choiceTotal[r] = props.filter((x) => !x[3]).length;
-      const free = props.filter((x) => x[3]), open = props.filter((x) => !x[3]).sort((a, b) => b[2] - a[2]);
-      const want = s === S ? open.length : Math.min(open.length, Math.max(1, scheduleCount(choiceTotal[r], s, S) - choiceDone[r]));
-      for (const [i, y] of free) { c[i] = y; stats.forced++; }
-      for (const [i, y] of open.slice(0, want)) { c[i] = y; choiceDone[r]++; }
+      commitStep(r, props);
     }
     trace.push({ step: s, grid: Int32Array.from(commits[0]), events });
     if (opt.onStep) await opt.onStep(s, commits, events);

@@ -110,7 +110,7 @@ test('one training step: the score covers only masked cells with a real choice',
 
 // the sealed code's exact behaviour on fixed seeds (written from the sealed commit): any change to sampling, scheduling,
 // counting or training shows here, not only a change that breaks validity
-const GOLD = {"d":{"t":["{kA,vzzy,o[1,1]}","{kA,vxxz,o[1,1]}","{kA,vxz,o[1,1]}","{kA,vxxx,o[2,1]}","{kA,vzyx,o[1,2]}"],"s":{"forwards":8,"gateRemasks":156,"forced":30,"steps":8},"tr":[[4,10],[5,6],[9,7],[10,4],[11,3],[13,2],[13,0],[13,0]]},"d2":{"t":["{kA,vxxy,o[1,1]}","{kA,vxzz,o[2,1]}","{kA,vxzz,o[1,1]}","{kA,vzzy,o[1,1]}"],"s":{"forwards":5,"gateRemasks":100,"forced":24,"steps":5}},"a":{"t":["{kA,vxx,o[1]}","{kA,vyxx,o[]}","{kA,vz,o[1,1]}","{kB,vx,o[2,1]}","{kB,vz,o[]}"],"s":{"forwards":6,"forced":37}},"a2":{"t":["{kA,vx,o[1]}","{kA,vz,o[]}","{kA,vyy,o[]}"],"s":{"forwards":5,"forced":25}},"g":{"t":["{kB,vyx,o[2]}","{kB,vzzy,o[1,2]}","{kA,vzyx,o[2,1]}","{kB,vxz,o[1,1]}","{kA,vzz,o[1,1]}"],"s":{"forwards":0,"gateRemasks":0,"forced":29,"steps":8}},"u":{"t":[[3,9,8,3,8,8,6,3,8,4,13,8,9],[3,8,3,8,6,3,10,9,11,6,8,3,9],[8,3,8,3,10,8,8,8,9,12,3,4,5],[3,7,7,8,3,4,3,3,9,3,1,11,3]],"s":{"forwards":8,"gateRemasks":0,"forced":0,"steps":8}},"gr":{"t":["{kA,vxxy,o[1,1]}","{kA,vxxy,o[1,1]}"],"s":{"forwards":8,"gateRemasks":64,"forced":12,"steps":8}},"step":1.3390703640485058,"curve":[1.490428342551167,1.2294377299451629,1.1922076692005963,1.16274099761625,1.077505836278489,1.038445040434938,1.26652321163339,1.2431257678111693,1.2621697632476985,1.254449631806474,1.0088602872313954,1.2094429023828406,1.1647684455411778,0.8919114242557228,1.085236758958869,0.9210753121112921,0.9713196592881426,1.178598645816465,1.2232145350299282,1.0728077419485,0.9470922252863667,0.9034741575232343,0.8436973500742863,0.7406244860566699,0.8003991066578153],"h":{"model":0.9400562551002295,"uniform":0.994573516050245,"cells":43},"h2":{"model":0.8230898215769297,"uniform":0.9656287526795139,"cells":24}};
+const GOLD = {"d":{"t":["{kA,vzzy,o[1,1]}","{kA,vxxz,o[1,1]}","{kA,vxz,o[1,1]}","{kA,vxxx,o[2,1]}","{kA,vzyx,o[1,2]}"],"s":{"forwards":8,"gateRemasks":156,"forced":30,"steps":8,"batchDraws":0,"drawFallbacks":0,"draw":"cpu"},"tr":[[4,10],[5,6],[9,7],[10,4],[11,3],[13,2],[13,0],[13,0]]},"d2":{"t":["{kA,vxxy,o[1,1]}","{kA,vxzz,o[2,1]}","{kA,vxzz,o[1,1]}","{kA,vzzy,o[1,1]}"],"s":{"forwards":5,"gateRemasks":100,"forced":24,"steps":5,"batchDraws":0,"drawFallbacks":0,"draw":"cpu"}},"a":{"t":["{kA,vxx,o[1]}","{kA,vyxx,o[]}","{kA,vz,o[1,1]}","{kB,vx,o[2,1]}","{kB,vz,o[]}"],"s":{"forwards":6,"forced":37}},"a2":{"t":["{kA,vx,o[1]}","{kA,vz,o[]}","{kA,vyy,o[]}"],"s":{"forwards":5,"forced":25}},"g":{"t":["{kB,vyx,o[2]}","{kB,vzzy,o[1,2]}","{kA,vzyx,o[2,1]}","{kB,vxz,o[1,1]}","{kA,vzz,o[1,1]}"],"s":{"forwards":0,"gateRemasks":0,"forced":29,"steps":8,"batchDraws":0,"drawFallbacks":0,"draw":"cpu"}},"u":{"t":[[3,9,8,3,8,8,6,3,8,4,13,8,9],[3,8,3,8,6,3,10,9,11,6,8,3,9],[8,3,8,3,10,8,8,8,9,12,3,4,5],[3,7,7,8,3,4,3,3,9,3,1,11,3]],"s":{"forwards":8,"gateRemasks":0,"forced":0,"steps":8,"batchDraws":0,"drawFallbacks":0,"draw":"cpu"}},"gr":{"t":["{kA,vxxy,o[1,1]}","{kA,vxxy,o[1,1]}"],"s":{"forwards":8,"gateRemasks":64,"forced":12,"steps":8,"batchDraws":0,"drawFallbacks":0,"draw":"cpu"}},"step":1.3390703640485058,"curve":[1.490428342551167,1.2294377299451629,1.1922076692005963,1.16274099761625,1.077505836278489,1.038445040434938,1.26652321163339,1.2431257678111693,1.2621697632476985,1.254449631806474,1.0088602872313954,1.2094429023828406,1.1647684455411778,0.8919114242557228,1.085236758958869,0.9210753121112921,0.9713196592881426,1.178598645816465,1.2232145350299282,1.0728077419485,0.9470922252863667,0.9034741575232343,0.8436973500742863,0.7406244860566699,0.8003991066578153],"h":{"model":0.9400562551002295,"uniform":0.994573516050245,"cells":43},"h2":{"model":0.8230898215769297,"uniform":0.9656287526795139,"cells":24}};
 test('golden: every mode is exactly reproducible from its seed', async () => {
   const T = (r) => r.grids.map((g) => detokenize(m, g)), near = (a, b, tol = 1e-5) => assert.ok(Math.abs(a - b) <= tol * (1 + Math.abs(b)), `${a} vs ${b}`);
   const net = makeDenoiser({ V: m.V, L: m.L, seed: 4, ...SMALL });
@@ -131,7 +131,7 @@ test('golden: every mode is exactly reproducible from its seed', async () => {
 });
 
 // a network whose MASK and PAD embeddings sit far apart, so feeding a cell as the wrong one changes what is minted
-const GOLD2 = {"d":{"t":["{kB,vzyx,o[]}","{kB,vz,o[]}","{kB,vz,o[]}","{kB,vy}","{kB,vy,o[]}","{kB,vxzy,o[1]}","{kB,vyxx,o[2]}","{kB,vyyy,o[2,1]}"],"s":{"forwards":8,"gateRemasks":303,"forced":57,"steps":8}},"a":{"t":["{kB,vy}","{kA,vy}","{kB,vy}","{kA,vy}","{kB,vy}","{kA,vy}","{kA,vy}","{kB,vy}"],"s":{"forwards":3,"forced":80}}};
+const GOLD2 = {"d":{"t":["{kB,vzyx,o[]}","{kB,vz,o[]}","{kB,vz,o[]}","{kB,vy}","{kB,vy,o[]}","{kB,vxzy,o[1]}","{kB,vyxx,o[2]}","{kB,vyyy,o[2,1]}"],"s":{"forwards":8,"gateRemasks":303,"forced":57,"steps":8,"batchDraws":0,"drawFallbacks":0,"draw":"cpu"}},"a":{"t":["{kB,vy}","{kA,vy}","{kB,vy}","{kA,vy}","{kB,vy}","{kA,vy}","{kA,vy}","{kB,vy}"],"s":{"forwards":3,"forced":80}}};
 test('golden: what each cell is shown (token, PAD or MASK) decides the result', async () => {
   const net = makeDenoiser({ V: m.V, L: m.L, seed: 5, d: 4, H: 8, D: 8, win: 1, A: 4 });
   for (let j = 0; j < 4; j++) { net.E.E[m.V * 4 + j] = 6; net.E.E[0 * 4 + j] = -6; }
@@ -142,7 +142,7 @@ test('golden: what each cell is shown (token, PAD or MASK) decides the result', 
 });
 
 // a network that rates PAD above everything: the gate must re-mask it wherever it cannot go, and the count is exact
-const GOLD3 = {"d":{"t":["{kA,vy}","{kB,vz}","{kA,vx}","{kB,vy}","{kB,vy}","{kA,vy}","{kA,vy}","{kA,vy}"],"s":{"forwards":8,"gateRemasks":123,"forced":65,"steps":8}},"a":{"t":["{kB,vy}","{kA,vy}","{kB,vy}","{kA,vy}","{kB,vy,o[2,2]}","{kA,vy}","{kA,vy}","{kB,vy}"],"s":{"forwards":6,"forced":77}}};
+const GOLD3 = {"d":{"t":["{kA,vy}","{kB,vz}","{kA,vx}","{kB,vy}","{kB,vy}","{kA,vy}","{kA,vy}","{kA,vy}"],"s":{"forwards":8,"gateRemasks":123,"forced":65,"steps":8,"batchDraws":0,"drawFallbacks":0,"draw":"cpu"}},"a":{"t":["{kB,vy}","{kA,vy}","{kB,vy}","{kA,vy}","{kB,vy,o[2,2]}","{kA,vy}","{kA,vy}","{kB,vy}"],"s":{"forwards":6,"forced":77}}};
 test('golden: the gate re-masks a favoured but forbidden token, counted exactly', async () => {
   const net = makeDenoiser({ V: m.V, L: m.L, seed: 5, d: 4, H: 8, D: 8, win: 1, A: 4 });
   for (let j = 0; j < 4; j++) { net.E.E[m.V * 4 + j] = 6; net.E.E[0 * 4 + j] = -6; }
@@ -150,4 +150,40 @@ test('golden: the gate re-masks a favoured but forbidden token, counted exactly'
   const T = (r) => r.grids.map((g) => detokenize(m, g));
   const d = await D.diffuseGrids(cpuBackend, net, m, 8, { seed: 4 }); assert.deepEqual(T(d), GOLD3.d.t); assert.deepEqual(d.stats, GOLD3.d.s);
   const a = await D.autoregressive(cpuBackend, net, m, 8, { seed: 6 }); assert.deepEqual(T(a), GOLD3.a.t); assert.deepEqual(a.stats, GOLD3.a.s);
+});
+
+import { drawRef } from '../src/draw.mjs';
+test('the batched lattice draw (a backend\'s draw): used when offered, every grid re-checked, a bad grid drawn again on the CPU', async () => {
+  const net = makeDenoiser({ V: m.V, L: m.L, seed: 4, ...SMALL }); let calls = 0;
+  const be = { ...cpuBackend, draw: async (...a) => { calls++; return drawRef(...a); } };
+  const r = await D.diffuseGrids(be, net, m, 6, { seed: 3 });
+  assert.equal(calls, 8); assert.equal(r.stats.draw, 'batch'); assert.equal(r.stats.batchDraws, 8); assert.equal(r.stats.drawFallbacks, 0); assert.equal(r.stats.forwards, 8);
+  for (const g of r.grids) assert.ok(accepts(m, g));
+  assert.deepEqual((await D.diffuseGrids(be, net, m, 6, { seed: 3 })).grids, r.grids, 'a seed decides it');
+  const cpu = await D.diffuseGrids(be, net, m, 6, { seed: 3, gpuDraw: false }); assert.equal(cpu.stats.draw, 'cpu'); assert.equal(cpu.stats.batchDraws, 0); assert.equal(calls, 16);
+  const plain = await D.diffuseGrids(cpuBackend, net, m, 2, { seed: 3 }); assert.equal(plain.stats.draw, 'cpu');
+  const greedy = await D.diffuseGrids(be, net, m, 2, { seed: 3, greedy: true }); assert.equal(greedy.stats.draw, 'cpu'); assert.equal(calls, 16);
+  const off = await D.diffuseGrids(be, net, m, 2, { seed: 3, gate: false }); assert.equal(off.stats.draw, 'cpu'); assert.equal(calls, 16);
+  // the gate alone through the batch: zero logits, still every grid valid
+  const alone = await D.diffuseGrids(be, null, m, 8, { seed: 5 }); assert.equal(alone.stats.draw, 'batch'); assert.equal(alone.stats.forwards, 0); assert.equal(alone.stats.gateRemasks, 0); for (const g of alone.grids) assert.ok(accepts(m, g));
+  // a backend that returns broken grids, nulls, grids that ignore the committed cells, or nothing: every one is redrawn here
+  const tok = (g) => Int32Array.from(g);
+  for (const lie of [(o) => o.map((x) => ({ ...x, grid: tok(x.grid).fill(0) })), (o) => o.map(() => null), () => null, (o) => o.map((x) => ({ ...x, grid: tok(x.grid).map((t, i) => (i === 0 ? t : t)) }))]) {
+    let first = true;
+    const liar = { ...cpuBackend, draw: async (mm, commits, ...rest) => { const o = drawRef(mm, commits, ...rest); if (first) { first = false; return o; } return lie(o); } };
+    const x = await D.diffuseGrids(liar, net, m, 4, { seed: 7 });
+    for (const g of x.grids) assert.ok(accepts(m, g));
+  }
+  const nulls = { ...cpuBackend, draw: async (mm, commits) => commits.map(() => null) };
+  const y = await D.diffuseGrids(nulls, net, m, 3, { seed: 1 }); assert.ok(y.stats.drawFallbacks >= 3 && y.stats.drawFallbacks <= 24); assert.equal(y.stats.batchDraws, 8); for (const g of y.grids) assert.ok(accepts(m, g));
+  // a grid valid on its own but against the committed cells: redrawn
+  const k1 = tokenize(m, '{kA,vx}'), k2 = tokenize(m, '{kB,vz}');
+  const contrary = { ...cpuBackend, draw: async (mm, commits, ...rest) => drawRef(mm, commits, ...rest).map((x, r) => (x && commits[r].some((t) => t >= 0) ? { ...x, grid: commits[r][2] === k1[2] ? k2 : k1 } : x)) };
+  const z = await D.diffuseGrids(contrary, net, m, 4, { seed: 2 }); assert.ok(z.stats.drawFallbacks > 0); for (const g of z.grids) assert.ok(accepts(m, g));
+  // the network's favourite forbidden by the gate is counted, and the first grid's trace records it
+  const big = { ...cpuBackend, draw: async (...a) => drawRef(...a) };
+  const tr = await D.diffuseGrids(big, net, m, 3, { seed: 9 }), tc = await D.diffuseGrids(cpuBackend, net, m, 3, { seed: 9 });
+  assert.ok(tr.stats.gateRemasks > 0 && tc.stats.gateRemasks > 0, 'an untrained network often wants what the gate forbids');
+  assert.equal(tr.trace.reduce((a, t) => a + t.events.length, 0) > 0, true);
+  for (const t of tr.trace) for (const e of t.events) { assert.equal(e.kind, 'gate'); assert.ok(e.cell >= 0 && e.cell < m.L && e.token >= 0 && e.token < m.V); }
 });
