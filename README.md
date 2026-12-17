@@ -7,11 +7,17 @@ a gate, trains a small denoising network on your examples in your browser (WebGP
 in 8 parallel steps. Every structure is valid by construction, and checked again by an independent judge. Export the
 generator as one file and mint offline.
 
-| | |
-| --- | --- |
-| **8** | network calls per batch of structures, however long the structure (left to right takes one per open cell) |
-| **0** | invalid structures the gate can let through: every output is a path of the schema's automaton |
-| **4** | claims (D1–D4) registered and sealed before the run, judged on the page from the record |
+The sealed run (claims registered and sealed first; [data/run.json](data/run.json); 4 presets × 3 seeds + 3 stranger sets,
+in the page, on this machine's graphics chip):
+
+| Claim | Result | |
+| --- | --- | --- |
+| **D1** every minted structure passes the independent judge | **2,784 of 2,784**, 0 failures (the network alone: 0 of 384 valid) | pass |
+| **D2** ≥ 4× faster than the same network left to right | **2.79×** pooled (dot-cube 4.1×, package 3.4×, service 2.3×, code 2.2×); 8 network calls against 24–39 | **red** |
+| **D3** ≥ 90% new, and +0.20 on the data's regularities over the gate alone, every preset | **99.5%** new; package +0.53, service +0.59, dot-cube +0.76, code **+0.1999** | **red** (code, by 0.0001) |
+| **D4** a stranger's schema: ≤ 60 s training, 100% valid, held-out loss ≤ 0.75 × the gate alone | invoice ×0.71, recipe (no schema) ×0.40, SQL ×0.37; 32/32 valid each | pass |
+
+The reds stay red; their causes and the next round are on the page. Attempts that produced no record: [RUNS.md](RUNS.md).
 
 ## Use it
 
@@ -35,7 +41,8 @@ model**, and download the minted structures, the model bundle, or the offline mi
 node --test test/*.test.mjs                       # every kernel's tests, the page build, the house ship gate
 node scripts/gates.mjs --witness <witness.mjs>    # the mutation gate, file by file → data/gates.json
 node scripts/seal.mjs --check                     # nothing sealed has changed since the seal
-node scripts/record-serve.mjs & node scripts/headless.mjs seal   # make the sealed run again (WebGPU, headless Chrome)
+node scripts/record-serve.mjs & node scripts/headless.mjs units  # make the sealed run again (WebGPU, headless Chrome, unit by unit)
+node scripts/mint.mjs <bundle.json> 1000 > minted.jsonl          # mint from an exported generator on the command line
 ```
 
 The claims, the protocol and the bars are in [CLAIMS.md](CLAIMS.md); the seal is [SEAL.json](SEAL.json).

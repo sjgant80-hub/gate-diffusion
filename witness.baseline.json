@@ -28,5 +28,255 @@
   "mutation": "< → <=",
   "snippet": "if (name === 'routing' && rng() < 0.7) { cell[0] = v('convergence'); cell[4] = v('orchestr",
   "reason": "rng() < 0.7 and rng() <= 0.7 differ only when mulberry32 returns exactly 0.7, which it cannot (it returns multiples of 2^-32 and 0.7 is not one); the golden hash over 300 dot-cube examples is unchanged."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "for (let j = 0; j < L; j++) { const kj = (b * L + j) * W3 + A; let x = 0; for (let a = 0; ",
+  "reason": "In the softmax a tie for the running maximum gives the same maximum whether the test is > or >=, so the probabilities are identical."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "const relu = (x) => { const y = new Float32Array(x.length); for (let i = 0; i < x.length; ",
+  "reason": "ReLU at exactly 0 gives 0 whether the test is x > 0 or x >= 0, so the forward value is identical for every input."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "for (let q = 0; q < Hh.length; q++) Hh[q] = U[q] + (pre2[q] > 0 ? pre2[q] : 0) + Ao[q];",
+  "reason": "ReLU at exactly 0 gives 0 whether the test is x > 0 or x >= 0, so the forward value is identical for every input."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "const dPre2 = new Float32Array(R * D); for (let q = 0; q < dPre2.length; q++) dPre2[q] = p",
+  "reason": "The derivative of ReLU at exactly 0 is a convention (passing the gradient or blocking it are both valid subgradients); a float pre-activation lands on exactly 0.0 only on a measure-zero set, and the gradient checks agree either way."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "const dPreU = new Float32Array(R * D); for (let q = 0; q < dPreU.length; q++) dPreU[q] = p",
+  "reason": "The derivative of ReLU at exactly 0 is a convention (passing the gradient or blocking it are both valid subgradients); a float pre-activation lands on exactly 0.0 only on a measure-zero set, and the gradient checks agree either way."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "const dPre1 = new Float32Array(dg.length); for (let q = 0; q < dg.length; q++) dPre1[q] = ",
+  "reason": "The derivative of ReLU at exactly 0 is a convention (passing the gradient or blocking it are both valid subgradients); a float pre-activation lands on exactly 0.0 only on a measure-zero set, and the gradient checks agree either way."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < net.Wa.W.length; i++) net.Wa.W[i] *= 0.5;",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < net.P.length; i++) net.P[i] = (rng() - 0.5) * 0.2;",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < net.Wo.W.length; i++) net.Wo.W[i] *= 0.5;",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let b = 0; b < B; b++) for (let i = 0; i < L; i++) {",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let j = 0; j < L; j++) { const kj = (b * L + j) * W3 + A; let x = 0; for (let a = 0; ",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < gW.length; i++) Ly.gW[i] += gW[i];",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < B; i++) for (let j = 0; j < Ly.nOut; j++) Ly.gb[j] += dy[i * Ly.nOut +",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const relu = (x) => { const y = new Float32Array(x.length); for (let i = 0; i < x.length; ",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let r = 0; r < R; r++) { const t = ids[r], i = r % L, o = r * d, e = t * d, p = i * d",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let r = 0; r < R; r++) { const b = Math.floor(r / L); for (let j = 0; j < D; j++) pre",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let q = 0; q < Hh.length; q++) Hh[q] = U[q] + (pre2[q] > 0 ? pre2[q] : 0) + Ao[q];",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const dPre2 = new Float32Array(R * D); for (let q = 0; q < dPre2.length; q++) dPre2[q] = p",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const dx = await back(be, net.Wqkv, U, dQKV, R); for (let q = 0; q < dU.length; q++) dU[q]",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const dPreU = new Float32Array(R * D); for (let q = 0; q < dPreU.length; q++) dPreU[q] = p",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const dG = new Float32Array(B * D); for (let r = 0; r < R; r++) { const b = Math.floor(r /",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const dPre1 = new Float32Array(dg.length); for (let q = 0; q < dg.length; q++) dPre1[q] = ",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let r = 0; r < R; r++) {",
+  "reason": "An extra pass of a loop over fixed-length Float32Arrays: it reads past the end (undefined) and writes past the end, which a typed array drops; on a line with an inner loop the extra pass only rewrites a cell that the next row overwrites before it is read, or shifts the softmax maximum, which a softmax does not depend on. The non-equivalent mutants of these lines (the attention row and key-width loops) are killed by the loud-attention test."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "export function loadDenoiser(saved) { try { return saved && cfgOk(saved.cfg) && saved.tens",
+  "reason": "load() rebuilds the network from saved.cfg and refuses any tensor that does not fit it; a missing or unusable cfg or missing tensors throw inside the try and return null either way."
+ },
+ {
+  "mutation": "|| → &&",
+  "snippet": "if (!netOk(net) || !be || typeof be.gemm !== 'function' || !Number.isInteger(B) || B < 1 |",
+  "reason": "Defence in depth at the exported edge: a backend with no gemm still fails inside the try and returns null, and a batch size that is not a positive integer is refused by the ids.length === B × L check, so the result is null either way."
+ },
+ {
+  "mutation": ">= → >",
+  "snippet": "if (s >= S) return total;",
+  "reason": "scheduleCount at the last step: total × (1 − cos(π/2)) is total × (1 − 2⁻⁵³) in floating point, whose ceiling is total, so s >= S and s > S return the same count."
+ },
+ {
+  "mutation": ">= → >",
+  "snippet": "for (let i = 0; i < L; i++) { ids[b * L + i] = c[i] >= 0 ? c[i] : V; if (c[i] < 0) targets",
+  "reason": "trainStep: one extra pass writes MASK into the next example's first input slot, which that example then overwrites (or past the end of the array for the last), and treating a committed PAD cell as a target is skipped because a committed cell has one choice."
+ },
+ {
+  "mutation": ">= → >",
+  "snippet": "chunk.forEach((g, b) => { const c = Int32Array.from(g); for (let i = 0; i < L; i++) if (rn",
+  "reason": "heldOut(): rng() <= rate differs only on an exact tie with a multiple of 2⁻³²; the extra input pass writes MASK into the next example's first slot, which that example overwrites (or past the end for the last)."
+ },
+ {
+  "mutation": ">= → >",
+  "snippet": "if (c[i] >= 0) continue;",
+  "reason": "heldOut() skips committed cells; a committed PAD cell that is not skipped has one choice and is skipped by the next check (choices < 2), so the loss is the same."
+ },
+ {
+  "mutation": "<= → <",
+  "snippet": "const draw = (p, rng) => { let u = rng(), last = -1; for (let t = 0; t < p.length; t++) if",
+  "reason": "draw(): u reaching exactly 0, a zero-probability token, and one read past the end of the probabilities (undefined is not > 0) change nothing: u is a multiple of 2⁻³² and the probabilities sum to 1 within 1e-15, so the same token is returned."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "if (!(total > 0) || !(S > 0)) return 0;",
+  "reason": "scheduleCount with total = 0 returns 0 on both paths (the early return, or min(0, …) = 0), so total > 0 versus total >= 0 gives the same count."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "for (let t = 0; t < V; t++) if (A[aOff + t]) { const z = logits ? logits[off + t] / temp :",
+  "reason": "restrictedProbs(): a tie for the maximum is the same maximum, and one extra read past the cell (the next cell's first token) can only raise the subtracted maximum; a softmax does not depend on the value subtracted, and the probabilities are computed over this cell's own tokens only."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "const draw = (p, rng) => { let u = rng(), last = -1; for (let t = 0; t < p.length; t++) if",
+  "reason": "draw(): u reaching exactly 0, a zero-probability token, and one read past the end of the probabilities (undefined is not > 0) change nothing: u is a multiple of 2⁻³² and the probabilities sum to 1 within 1e-15, so the same token is returned."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "if (logits) { let am = 0; for (let t = 1; t < V; t++) if (logits[(r * L + i) * V + t] > lo",
+  "reason": "An exact float tie between two logits picks a different arg-max index only for the re-mask counter, and two network logits are equal only on a measure-zero set; the outputs are unchanged."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let t = 0; t < V; t++) if (A[aOff + t]) { const z = logits ? logits[off + t] / temp :",
+  "reason": "restrictedProbs(): a tie for the maximum is the same maximum, and one extra read past the cell (the next cell's first token) can only raise the subtracted maximum; a softmax does not depend on the value subtracted, and the probabilities are computed over this cell's own tokens only."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let t = 0; t < V; t++) p[t] /= s;",
+  "reason": "restrictedProbs() normalises a Float64Array of length V; one extra pass writes past its end, which a typed array drops."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const draw = (p, rng) => { let u = rng(), last = -1; for (let t = 0; t < p.length; t++) if",
+  "reason": "draw(): u reaching exactly 0, a zero-probability token, and one read past the end of the probabilities (undefined is not > 0) change nothing: u is a multiple of 2⁻³² and the probabilities sum to 1 within 1e-15, so the same token is returned."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const masked = (commit) => { const out = []; for (let i = 0; i < commit.length; i++) if (c",
+  "reason": "masked(): one extra pass reads commit[length] (undefined, which is not < 0) and pushes nothing."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (logits) for (const i of cells) { const p = restrictedProbs(logits, (r * L + i) * V, V,",
+  "reason": "The extra pass writes the next cell's first weight; that cell is either open (its weights are written after this one, overwriting it) or committed (its weight multiplies every valid grid alike, so the draw is unchanged)."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (opt.greedy) { A = allowed(m, c); const lp = new Float32Array(L * V); for (let q = 0; q",
+  "reason": "Greedy mode fills a Float32Array of log-probabilities; one extra pass writes past its end, which a typed array drops."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (logits) { let am = 0; for (let t = 1; t < V; t++) if (logits[(r * L + i) * V + t] > lo",
+  "reason": "An exact float tie between two logits picks a different arg-max index only for the re-mask counter, and two network logits are equal only on a measure-zero set; the outputs are unchanged."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (choiceTotal[r] < 0) choiceTotal[r] = props.filter((x) => !x[3]).length;",
+  "reason": "choiceTotal starts at -1 and is set once; when it is 0 (no open choice) recomputing it each step gives 0 again, so < 0 versus <= 0 gives the same schedule."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let t = 0; t < V && c < 2; t++) if (A[t]) { only = t; c++; }",
+  "reason": "Left to right: one extra pass reads past a Uint8Array of length V (undefined, falsy), and counting a third allowed token changes nothing because only c === 1 is acted on."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < L; i++) if (rng() < rate) { c[i] = -1; any = true; }",
+  "reason": "rng() <= rate differs from rng() < rate only when a multiple of 2⁻³² equals the drawn rate exactly, which the seeded runs never hit (the golden tests pin every mask they draw)."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < L; i++) { ids[b * L + i] = c[i] >= 0 ? c[i] : V; if (c[i] < 0) targets",
+  "reason": "trainStep: one extra pass writes MASK into the next example's first input slot, which that example then overwrites (or past the end of the array for the last), and treating a committed PAD cell as a target is skipped because a committed cell has one choice."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let q = 0; q < dl.length; q++) dl[q] /= n;",
+  "reason": "The loss gradient is divided over a Float32Array; one extra pass writes past its end, which a typed array drops."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let k = 0; k < grids.length; k += 32) {",
+  "reason": "heldOut(): when the examples are a multiple of 32, one extra pass takes an empty chunk, whose forward pass is refused (B < 1) and adds no cell."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "chunk.forEach((g, b) => { const c = Int32Array.from(g); for (let i = 0; i < L; i++) if (rn",
+  "reason": "heldOut(): rng() <= rate differs only on an exact tie with a multiple of 2⁻³²; the extra input pass writes MASK into the next example's first slot, which that example overwrites (or past the end for the last)."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < L; i++) {",
+  "reason": "heldOut(): one extra pass reads past the grid (undefined is not >= 0) and then past the allowed table (no choices), so it is skipped as a cell with fewer than two choices."
+ },
+ {
+  "mutation": "=== → !==",
+  "snippet": "if (logits) { let am = 0; for (let t = 1; t < V; t++) if (logits[(r * L + i) * V + t] > lo",
+  "reason": "An exact float tie between two logits picks a different arg-max index only for the re-mask counter, and two network logits are equal only on a measure-zero set; the outputs are unchanged."
  }
 ]

@@ -1,0 +1,36 @@
+{
+ "name": "sql",
+ "kind": "template",
+ "inferred": false,
+ "L": 62,
+ "S": 1001,
+ "V": 77,
+ "examples": 400,
+ "rejected": 0,
+ "train": {
+  "steps": 157,
+  "seconds": 60.38,
+  "first": 3.7451,
+  "last": 1.8111
+ },
+ "heldOut": {
+  "model": 1.2966,
+  "uniform": 3.5009,
+  "cells": 1686
+ },
+ "diffusion": {
+  "ms": 5579,
+  "n": 32,
+  "valid": 32,
+  "novel": 32
+ },
+ "wallSeconds": 67.77,
+ "samples": [
+  "SELECT id FROM usersed WHERE rserse = 42 ORDER BY ereedee DESC LIMIT 50;",
+  "SELECT it, uge FROM steusseus WHERE rIde > 66 ORDER BY ustId DESC LIMIT 10;",
+  "SELECT id, uee FROM seserseus WHERE rserId < 6 ORDER BY rId DESC LIMIT 2;"
+ ],
+ "backend": "webgpu",
+ "attempts": 1,
+ "unitSeconds": 71
+}

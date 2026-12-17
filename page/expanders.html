@@ -1,7 +1,8 @@
     <details class="honest reveal" id="about"><summary>What it is, in plain words</summary><div class="in">
       <p><b>Gate Diffusion makes new, valid structured data: JSON configs, code that follows a template, Konomi dot-cube messages.</b> You give it the rules (a schema) and some examples. It learns what your examples look like and writes new ones.</p>
       <p>A chatbot writes one word after another, left to right, and can break the format halfway. Gate Diffusion starts from a grid of noise and settles every cell at once, in 8 rounds. A gate built from your schema checks every round, so the finished structure is valid every time.</p>
-      <p>It runs in your browser, on your own graphics chip (WebGPU) when there is one. Nothing you paste or load leaves the tab. When you are done you take the trained generator home as one file.</p>
+      <p>It runs in your browser, on your own graphics chip (WebGPU) when there is one. Nothing you paste or load leaves the tab. When you are done you take the trained generator home as one file, and mint from it in a browser or on the command line.</p>
+      <p><b>Status: shipped.</b> Live, open source (MIT), every kernel mutation-gated, four claims sealed before the run and judged on this page from the record.</p>
     </div></details>
 
     <details class="honest reveal" id="start"><summary>Start here: four steps</summary><div class="in">
@@ -9,7 +10,7 @@
         <li><b>Watch the race.</b> At the top, pick a schema and press <b>Mint from noise</b>. Left: the gate diffusion grid settles in 8 network calls. Right: the same network writes one cell at a time.</li>
         <li><b>Bring your own.</b> In <a href="#yours">Train a generator on your own data</a>, paste a JSON Schema (or none), a code template, or a dot-cube vocabulary, and at least 20 examples. Or press <b>Load files</b>. Press <b>Check</b>: it builds the gate and reads your examples into it.</li>
         <li><b>Train.</b> Choose the seconds (60 is the sealed budget) and press <b>Train</b>. The loss curve draws live. Then press <b>Mint from your model</b>: every result is shown with the independent judge's verdict and whether it is new.</li>
-        <li><b>Take it home.</b> <b>Download minted</b> gives you the structures. <b>Download model bundle</b> gives you the generator. <b>Download offline minter</b> gives you this page with your model inside: open it anywhere, with no network.</li>
+        <li><b>Take it home.</b> <b>Download minted</b> gives you the structures. <b>Download model bundle</b> gives you the generator. <b>Download offline minter</b> gives you this page with your model inside: open it anywhere, with no network. In CI or on a server: <code>node scripts/mint.mjs gate-diffusion-bundle.json 1000 &gt; minted.jsonl</code> (from the repository; it judges every line and exits non-zero if one fails).</li>
       </ol>
       <p>Templates use holes: <code>{{ident:3-10}}</code> a name, <code>{{idents:1-3}}</code> a list of names, <code>{{int:0-99}}</code> a whole number, <code>{{one:a|b|c}}</code> a choice, <code>{{text:1-12}}</code> lowercase words. Put <code>---</code> on its own line between multi-line examples.</p>
     </div></details>
@@ -61,7 +62,8 @@
 
     <details class="honest reveal" id="adopt"><summary>Adoption: what it does for your business, and how to roll it out</summary><div class="in">
       <p><b>Where it pays.</b> Anywhere a team produces structured data at volume and a broken record costs time: configuration for many services, test fixtures, synthetic records for QA, code scaffolds, API payloads, agent-to-agent messages. Every output parses and passes your schema, so nothing downstream breaks on format.</p>
-      <p><b>Roll-out in four moves.</b> (1) Take one schema a team already owns and 200–500 real examples. (2) Train here for 60 seconds and mint 100; have the owner read them. (3) Export the bundle; check it into the repository beside the schema it was trained on. (4) Mint offline in CI or on a laptop whenever fixtures or configs are needed.</p>
+      <p><b>Roll-out in four moves.</b> (1) Take one schema a team already owns and 200–500 real examples. (2) Train here for 60 seconds and mint 100; have the owner read them. (3) Export the bundle; check it into the repository beside the schema it was trained on. (4) Mint in CI with <code>node scripts/mint.mjs</code>, or in the offline minter, whenever fixtures or configs are needed.</p>
+      <p><b>What it needs.</b> A browser with WebGPU (current Chrome and Edge; others with WebGPU switched on); without it the same code runs on the CPU, slower. Node 20 or later for the command-line minter, which runs the same kernels on the CPU (the page uses the graphics chip where it can). No server, no GPU rental, no account.</p>
       <p><b>What changes for the team.</b> Writing fixtures and config variants by hand stops. Calls to a hosted model for structured output stop: the generator is yours, on your hardware, and makes every structure in 8 network calls.</p>
     </div></details>
 
@@ -72,10 +74,18 @@
       <div class="calc"><label>Structures a month<input id="cVol" type="number" min="0" value="100000"></label><label>Tokens a structure<input id="cTok" type="number" min="1" value="60"></label><label>Your price per 1M output tokens<input id="cPrice" type="number" min="0" step="0.01" placeholder="your rate"></label><button id="calc" class="btn ghost" type="button">Work it out</button></div>
       <p class="out" id="calcOut">Enter what you pay today for a million output tokens.</p>
       <p><b>COO.</b> Valid every time means no retry loops and no format repair step. A config generator for a new service is one schema and a few hundred examples away.</p>
-      <p><b>CTO / CISO.</b> Nothing leaves the browser tab: no upload, no telemetry, no API key. The engine is a single HTML file plus pinned kernels, open source (MIT), mutation-gated, with a hash seal over everything that can change a result. Data protection: your examples are processed locally, so no third-party processor is involved.</p>
+      <h4>Against what you use now</h4>
+      <div class="tablewrap"><table><thead><tr><th scope="col"></th><th scope="col">Gate Diffusion</th><th scope="col">Hosted language model</th><th scope="col">Rule-based fake-data generator</th></tr></thead><tbody>
+        <tr><th scope="row">Valid output</th><td class="pass">every structure, by construction, judged again</td><td>depends on the provider's structured-output mode or a retry loop</td><td>yes, field by field</td></tr>
+        <tr><th scope="row">Learns your data's patterns</th><td class="pass">yes, from your examples</td><td>from a prompt and examples, per call</td><td>no: each field is drawn on its own</td></tr>
+        <tr><th scope="row">Network calls a structure</th><td class="pass">8</td><td>one per output token</td><td>none</td></tr>
+        <tr><th scope="row">Where it runs, who sees the data</th><td class="pass">your device; nobody</td><td>the provider's servers</td><td>your device</td></tr>
+        <tr><th scope="row">Billing</th><td class="pass">none: your hardware</td><td>per token</td><td>none</td></tr>
+      </tbody></table></div>
+      <p><b>CTO / CISO.</b> Nothing leaves the browser tab: no upload, no telemetry, no API key. The engine is a single HTML file plus pinned kernels, open source (MIT), mutation-gated, with a hash seal over everything that can change a result. Data protection: your examples are processed locally, so no third-party processor is involved. There are no server-side logs: the page is static files and sends nothing. A bundle carries a fingerprint that is checked when it is loaded, so a damaged or altered file is refused.</p>
       <p><b>The teams.</b> Paste, check, train, mint, export. A template language anyone can read. Every result shows its verdict and whether it copies an example.</p>
       <h4>Deployment, support and ownership</h4>
-      <p>Zero-install: open the link. Self-host: copy <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code>, <code>icon.svg</code>, <code>vendor/fonts</code> and <code>data/</code> to any static host. Air-gapped: use the offline minter file. Supplied by AI Native Solutions; built by Kar; the source and every record are public on GitHub, and a bundle you export is yours outright.</p>
+      <p>Zero-install: open the link. Self-host: copy <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code>, <code>icon.svg</code>, <code>vendor/fonts</code> and <code>data/</code> to any static host; that host is the only cost. Air-gapped: use the offline minter file, or the command-line minter. Supplied by AI Native Solutions; built by Kar; the source and every record are public on GitHub, and a bundle you export is yours outright.</p>
       <h4>Risks, answered straight</h4>
       <p><b>"Will it produce invalid output?"</b> No: the gate makes every structure valid, and the sealed run judged <span data-bind="minted">every</span> gated structures independently with <span data-bind="failures">0</span> failures. <b>"Does it just copy our data?"</b> The sealed run measured <span data-bind="novelty">its novelty</span> of minted structures as new. <b>"Is it faster?"</b> Pooled over the sealed run, <span data-bind="speedup">the measured factor</span> against the same network writing left to right.</p>
     </div></details>
@@ -90,9 +100,33 @@
       <p><b>Evaluation.</b> Claims D1–D4 were registered and sealed before the run: validity under an independent judge, wall-clock speed-up, generalisation (novelty and learned regularities beyond the schema), and a stranger's schema inside a 60-second budget. The full record is <a href="data/run.json">data/run.json</a>; the bars are in <a href="CLAIMS.md">CLAIMS.md</a>; the seal is <a href="SEAL.json">SEAL.json</a>.</p>
     </div></details>
 
+    <details class="honest reveal" id="reds"><summary>The two reds, their causes, and the next round</summary><div class="in">
+      <p><b>D2 is red: <span data-bind="speedup">the measured factor</span> pooled against a 4× bar.</b> Diffusion made 8 network calls a batch against 24 to 39 for left to right, 3.0 to 4.9× fewer, but each of its steps also draws a whole valid grid per row through the gate's lattice, on the CPU, one row after another. On this machine that gate work cost as much as the network calls it saved. Next round: the lattice draw batched on the graphics chip, all rows at once.</p>
+      <p><b>D3 is red on one preset: the JavaScript function's lift is 0.1999 against a 0.20 bar</b> (package +0.53, service +0.59, dot-cube +0.76, and 99.5% of everything minted is new). Its regularities ask for a whole name declared about 20 cells earlier to be copied; names are written letter by letter, and within one step each cell is drawn on its own, so a name can be half copied. Next round: names learned from the examples become single tokens, so a copy is one decision.</p>
+      <p>Neither bar was moved after the run. The attempts that produced no record are written down in <a href="RUNS.md">RUNS.md</a>.</p>
+    </div></details>
+
+    <details class="honest reveal" id="walk"><summary>The buyer walk: six personas read this page cold</summary><div class="in">
+      <p>Six buyer personas (CEO, CFO, COO, CTO/CISO, a non-technical team lead, a developer) were played by a local model on the builder's machine, reading this page's full text and controls; nothing was sent anywhere. Every point was checked against the page. The record is <a href="data/buyer-walk.json">data/buyer-walk.json</a>.</p>
+      <div class="tablewrap"><table><thead><tr><th scope="col">Asked</th><th scope="col">Where it is answered</th></tr></thead><tbody>
+        <tr><th scope="row">What is the status? (CEO)</th><td>Added to <i>What it is</i>: shipped, open source, gated, sealed.</td></tr>
+        <tr><th scope="row">What does it need to run? (CEO, developer)</th><td>Added to <i>Adoption</i>: <i>What it needs</i> (WebGPU browser or CPU, Node 20 for the command line).</td></tr>
+        <tr><th scope="row">How does it plug into our systems and CI? (CEO, developer)</th><td>Added: the command-line minter, <code>node scripts/mint.mjs</code>, in <i>Start here</i> and <i>Adoption</i>.</td></tr>
+        <tr><th scope="row">How fast, how good? (CEO)</th><td>Added: structures a second, per preset, in the sealed table; every minted structure shows its judge verdict.</td></tr>
+        <tr><th scope="row">How does it compare with what we use now? (CEO, CFO)</th><td>Added to the brochure: <i>Against what you use now</i>.</td></tr>
+        <tr><th scope="row">What does it cost to run, and to self-host? (CEO, CFO)</th><td>The brochure's calculator, from your own volume and rate; added: a static host is the only self-hosting cost.</td></tr>
+        <tr><th scope="row">How does it scale with a bigger schema? (CFO)</th><td>Added to <i>Limits</i>: cost grows with the schema, and the largest the gate accepts.</td></tr>
+        <tr><th scope="row">Data privacy, server logs, model integrity (CFO, CTO/CISO)</th><td>The CTO/CISO paragraph; added: no server-side logs, and the bundle fingerprint.</td></tr>
+        <tr><th scope="row">Are results new, or copies? (COO, developer)</th><td>Each minted result is tagged new or copy; D3: 99.5% new in the sealed run.</td></tr>
+        <tr><th scope="row">How is it tested; how is WebGPU used? (CTO/CISO, developer)</th><td>The blueprint: the mutation gate per kernel, the tiled WebGPU gemm checked against the CPU on load.</td></tr>
+        <tr><th scope="row">The team lead</th><td class="fail">The local model returned no points for this persona.</td></tr>
+      </tbody></table></div>
+    </div></details>
+
     <details class="honest reveal" id="limits"><summary>Limits, stated plainly</summary><div class="in">
       <p><b>The grammar is bounded.</b> Strings, lists and numbers have maximum sizes (16 characters and 4 items when the schema sets none), a whole runs to at most 256 cells, and a number range above 20,000 values is refused with a message saying how to narrow it.</p>
       <p><b>JSON Schema is the common subset.</b> type, properties, required, enum, const, anyOf, minimum, maximum, multipleOf (powers of ten), minLength, maxLength, items, minItems, maxItems, and patterns built from character classes with counts. oneOf, allOf, $ref, uniqueItems and patternProperties are refused by name, never silently ignored.</p>
       <p><b>The network is small</b> (a 24-wide embedding, a 192-wide global reading, 128-wide cells, one 32-wide attention head) so it trains in a minute in a browser. It learns the regularities a few hundred examples carry; the per-preset table shows where it beat the gate alone and where it fell short.</p>
       <p><b>Speed depends on length.</b> Diffusion always uses 8 network calls; left to right uses one per open cell. On short structures the gap is smaller, and the per-preset table shows each factor, including any below 4×.</p>
+      <p><b>Cost grows with the schema.</b> Training time grows with the number of cells and tokens; the gate's work grows with its automaton (its size is shown when you press Check). The largest schemas the gate accepts run to 256 cells, 60,000 states and 150,000 transitions.</p>
     </div></details>

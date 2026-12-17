@@ -1,0 +1,66 @@
+{
+ "id": "package",
+ "seed": 202,
+ "L": 51,
+ "S": 59,
+ "E": 635,
+ "V": 77,
+ "examples": 600,
+ "rejected": 0,
+ "train": {
+  "steps": 400,
+  "seconds": 127.81,
+  "first": 2.6461,
+  "last": 1.1608
+ },
+ "heldOut": {
+  "model": 0.8992,
+  "uniform": 2.4908,
+  "cells": 901
+ },
+ "diffusion": {
+  "ms": 1186,
+  "runs": [
+   1291,
+   1186,
+   866
+  ],
+  "forwards": 8,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.9895833333333334,
+  "gateRemasks": 2957,
+  "forced": 531
+ },
+ "autoregressive": {
+  "ms": 4063,
+  "runs": [
+   4063,
+   4076,
+   3991
+  ],
+  "forwards": 39,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.827027027027027
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.21052631578947367
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "samples": [
+  "{\"name\":\"tuhl--pib\",\"version\":\"2.6.2\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"start\":\"node src/server.js\"},\"dependencies\":{\"express\":\"^4.19.2\"}}",
+  "{\"name\":\"ceda--apb\",\"version\":\"1.1.4\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"start\":\"node src/server.js\"},\"dependencies\":{\"express\":\"^4.19.2\",\"zod\":\"^3.23.8\"}}",
+  "{\"name\":\"ceda--web\",\"version\":\"2.6.6\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"start\":\"node src/server.js\"},\"dependencies\":{\"express\":\"^4.19.2\",\"zod\":\"^3.23.8\"}}"
+ ],
+ "backend": "webgpu",
+ "attempts": 1,
+ "unitSeconds": 150
+}

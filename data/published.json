@@ -1,4 +1,1 @@
-{
- "v": "gate-diffusion-published/1",
- "run": false
-}
+{ "v": "gate-diffusion-published/1", "run": true }

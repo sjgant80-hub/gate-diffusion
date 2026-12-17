@@ -1,0 +1,36 @@
+{
+ "name": "recipe",
+ "kind": "json",
+ "inferred": true,
+ "L": 39,
+ "S": 43,
+ "V": 53,
+ "examples": 400,
+ "rejected": 0,
+ "train": {
+  "steps": 329,
+  "seconds": 60.15,
+  "first": 2.5239,
+  "last": 1.1494
+ },
+ "heldOut": {
+  "model": 0.9999,
+  "uniform": 2.5165,
+  "cells": 970
+ },
+ "diffusion": {
+  "ms": 1562,
+  "n": 32,
+  "valid": 32,
+  "novel": 32
+ },
+ "wallSeconds": 62.34,
+ "samples": [
+  "{\"title\":\"bean  rien\",\"serves\":6,\"minutes\":60,\"vegan\":false,\"difficulty\":\"hard\",\"tags\":[\"vegan\"]}",
+  "{\"title\":\"lemn  reeon\",\"serves\":6,\"minutes\":90,\"vegan\":true,\"difficulty\":\"hard\",\"tags\":[\"vegan\"]}",
+  "{\"title\":\"beab lemon\",\"serves\":6,\"minutes\":60,\"vegan\":true,\"difficulty\":\"hard\",\"tags\":[\"vegan\"]}"
+ ],
+ "backend": "webgpu",
+ "attempts": 1,
+ "unitSeconds": 66
+}

@@ -62,3 +62,19 @@ test('runAll walks the plan and hands claims.mjs a record it can rule on', async
   assert.equal(verdicts(broken)[0].pass, false);
   const plain = await runAll({ name: 'p', async gemm() { throw 'odd'; } }, { ...FAST, presets: ['service'], seeds: [5] }); assert.match(plain.presets[0].error, /could not run|odd/);
 });
+
+// the sealed protocol's exact output on fixed seeds (written from the sealed commit): every seed offset and every
+// recorded field is pinned
+const GP = {"p":{"samples":["{\"service\":\"worker\",\"env\":\"dev\",\"region\":\"ap-south\",\"replicas\":3,\"memoryMb\":3333,\"debug\":false,\"owner\":\"zfzzzuff\"}","{\"service\":\"auth\",\"env\":\"dev\",\"region\":\"us-east\",\"replicas\":3,\"memoryMb\":2333,\"port\":2233,\"debug\":true,\"owner\":\"flmzfoff\"}","{\"service\":\"web\",\"env\":\"dev\",\"region\":\"ap-south\",\"replicas\":3,\"memoryMb\":433,\"port\":3334,\"debug\":false,\"owner\":\"flkzlzk\"}"],"d":[6,6,126,31,0.25],"a":[24,0.08333333333333333],"g":[0.16666666666666666],"u":[0],"train":[2.7595,2.7431],"h":{"model":2.5109,"uniform":2.2712,"cells":99},"tg":[18,11,10,8]},"s":{"samples":["{\"a\":\"x\",\"n\":3}","{\"a\":\"x\",\"n\":2}","{\"a\":\"x\",\"n\":3}"],"train":[0.9917,1.257],"h":{"model":1.4158,"uniform":1.304,"cells":6},"novel":0}};
+test('golden: a unit of the protocol is exactly reproducible', async () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) <= 1e-4 * (1 + Math.abs(b)), `${a} vs ${b}`);
+  const r = await runPreset(cpuBackend, 'service', 101, { ...FAST, seeds: [101, 202], steps: 4, timingReps: 2 });
+  assert.deepEqual(r.samples, GP.p.samples); assert.deepEqual([r.diffusion.valid, r.diffusion.novel, r.diffusion.gateRemasks, r.diffusion.forced, r.diffusion.rule], GP.p.d);
+  assert.deepEqual([r.autoregressive.forwards, r.autoregressive.rule], GP.p.a); assert.deepEqual([r.gateOnly.rule], GP.p.g); assert.deepEqual([r.networkOnly.valid], GP.p.u);
+  near(r.train.first, GP.p.train[0]); near(r.train.last, GP.p.train[1]); near(r.heldOut.model, GP.p.h.model); near(r.heldOut.uniform, GP.p.h.uniform); assert.equal(r.heldOut.cells, GP.p.h.cells);
+  assert.deepEqual(r.trace.steps.map((t) => t.gate), GP.p.tg); assert.ok(GP.p.tg.some((x) => x > 0));
+  const set = { name: 'mini', kind: 'json', source: '', examples: Array.from({ length: 20 }, (_, i) => JSON.stringify({ a: i % 3 === 0 ? 'x' : 'y', n: i % 5 })).join('\n') };
+  const s = await runStranger(cpuBackend, set, 7, { ...FAST, timingReps: 2 });
+  assert.deepEqual(s.samples, GP.s.samples); near(s.train.first, GP.s.train[0]); near(s.train.last, GP.s.train[1]); assert.ok(s.train.first > 0);
+  near(s.heldOut.model, GP.s.h.model); near(s.heldOut.uniform, GP.s.h.uniform); assert.equal(s.heldOut.cells, GP.s.h.cells); assert.equal(s.diffusion.novel, GP.s.novel);
+});

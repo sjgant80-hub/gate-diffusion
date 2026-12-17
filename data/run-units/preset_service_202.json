@@ -1,0 +1,66 @@
+{
+ "id": "service",
+ "seed": 202,
+ "L": 33,
+ "S": 53,
+ "E": 503,
+ "V": 62,
+ "examples": 600,
+ "rejected": 0,
+ "train": {
+  "steps": 400,
+  "seconds": 155.97,
+  "first": 2.5125,
+  "last": 0.9491
+ },
+ "heldOut": {
+  "model": 0.6106,
+  "uniform": 2.2934,
+  "cells": 977
+ },
+ "diffusion": {
+  "ms": 1168,
+  "runs": [
+   1105,
+   1168,
+   1220
+  ],
+  "forwards": 8,
+  "n": 96,
+  "valid": 96,
+  "novel": 93,
+  "rule": 0.8854166666666666,
+  "gateRemasks": 4535,
+  "forced": 260
+ },
+ "autoregressive": {
+  "ms": 2888,
+  "runs": [
+   2692,
+   3089,
+   2888
+  ],
+  "forwards": 25,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.4375
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.046875
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "samples": [
+  "{\"service\":\"auth\",\"env\":\"staging\",\"region\":\"us-east\",\"replicas\":2,\"memoryMb\":256,\"port\":9000,\"debug\":false,\"owner\":\"edge\"}",
+  "{\"service\":\"auth\",\"env\":\"staging\",\"region\":\"ap-south\",\"replicas\":2,\"memoryMb\":256,\"port\":9000,\"debug\":false,\"owner\":\"denrae\"}",
+  "{\"service\":\"auth\",\"env\":\"staging\",\"region\":\"us-east\",\"replicas\":2,\"memoryMb\":222,\"port\":9000,\"debug\":false,\"owner\":\"conecs\"}"
+ ],
+ "backend": "webgpu",
+ "attempts": 1,
+ "unitSeconds": 175
+}

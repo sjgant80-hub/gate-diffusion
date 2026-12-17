@@ -31,10 +31,10 @@ function table(run) {
   const rows = Object.entries(s.byPreset).map(([k, b]) => {
     const ps = run.presets.filter((p) => p.id === k && !p.error), h = ps.map((p) => p.heldOut.model / p.heldOut.uniform);
     const ok = (x, bar) => (typeof x === 'number' && x >= bar ? 'pass' : 'fail');
-    return `<tr><th scope="row">${esc(names[k] || k)}</th><td>${ps[0] ? ps[0].L : '—'}</td><td class="${ok(b.speedup, 4)}">${f2(b.speedup)}×</td><td>${b.dF} vs ${b.arF}</td><td class="fail">${b.netValid}/${b.netN}</td><td class="pass">${ps.reduce((a, p) => a + p.diffusion.valid, 0)}/${ps.reduce((a, p) => a + p.diffusion.n, 0)}</td><td class="${ok(b.lift, 0.2)}">${f2(b.ruleModel)} vs ${f2(b.ruleGate)}</td><td>×${f2(h.reduce((a, x) => a + x, 0) / (h.length || 1))}</td></tr>`;
+    return `<tr><th scope="row">${esc(names[k] || k)}</th><td>${ps[0] ? ps[0].L : '—'}</td><td class="${ok(b.speedup, 4)}">${f2(b.speedup)}×</td><td>${b.dF} vs ${b.arF}</td><td class="fail">${b.netValid}/${b.netN}</td><td class="pass">${ps.reduce((a, p) => a + p.diffusion.valid, 0)}/${ps.reduce((a, p) => a + p.diffusion.n, 0)}</td><td class="${ok(b.lift, 0.2)}">${f2(b.ruleModel)} vs ${f2(b.ruleGate)}</td><td>×${f2(h.reduce((a, x) => a + x, 0) / (h.length || 1))}</td><td>${(32 * ps.length / Math.max(1e-9, ps.reduce((a, p) => a + p.diffusion.ms, 0) / 1000)).toFixed(1)}</td></tr>`;
   });
-  const st = (run.strangers || []).map((x) => x.error ? `<tr><th scope="row">${esc(x.name)}</th><td colspan="7" class="fail">${esc(x.error)}</td></tr>` : `<tr><th scope="row">stranger · ${esc(x.name)}${x.inferred ? ' (no schema)' : ''}</th><td>${x.L}</td><td colspan="2">${x.train.seconds} s · ${x.train.steps} steps</td><td>—</td><td class="${x.diffusion.valid === x.diffusion.n ? 'pass' : 'fail'}">${x.diffusion.valid}/${x.diffusion.n}</td><td>novel ${x.diffusion.novel}/${x.diffusion.n}</td><td class="${x.heldOut.model / x.heldOut.uniform <= 0.75 ? 'pass' : 'fail'}">×${f2(x.heldOut.model / x.heldOut.uniform)}</td></tr>`);
-  return `<div class="tablewrap"><table><caption>Every preset over 3 sealed seeds, then the 3 stranger sets · ${esc(run.backend)} · ${run.seconds} s in all</caption><thead><tr><th scope="col">Schema</th><th scope="col">Cells</th><th scope="col">Speed-up</th><th scope="col">Network calls</th><th scope="col">Network alone valid</th><th scope="col">Gated valid</th><th scope="col">Regularities: model vs gate alone</th><th scope="col">Held-out loss vs gate alone</th></tr></thead><tbody>${rows.join('')}${st.join('')}</tbody></table></div>`;
+  const st = (run.strangers || []).map((x) => x.error ? `<tr><th scope="row">${esc(x.name)}</th><td colspan="8" class="fail">${esc(x.error)}</td></tr>` : `<tr><th scope="row">stranger · ${esc(x.name)}${x.inferred ? ' (no schema)' : ''}</th><td>${x.L}</td><td colspan="2">${x.train.seconds} s · ${x.train.steps} steps</td><td>—</td><td class="${x.diffusion.valid === x.diffusion.n ? 'pass' : 'fail'}">${x.diffusion.valid}/${x.diffusion.n}</td><td>novel ${x.diffusion.novel}/${x.diffusion.n}</td><td class="${x.heldOut.model / x.heldOut.uniform <= 0.75 ? 'pass' : 'fail'}">×${f2(x.heldOut.model / x.heldOut.uniform)}</td><td>${(x.diffusion.n / Math.max(1e-9, x.diffusion.ms / 1000)).toFixed(1)}</td></tr>`);
+  return `<div class="tablewrap"><table><caption>Every preset over 3 sealed seeds, then the 3 stranger sets · ${esc(run.backend)} · ${run.seconds} s in all</caption><thead><tr><th scope="col">Schema</th><th scope="col">Cells</th><th scope="col">Speed-up</th><th scope="col">Network calls</th><th scope="col">Network alone valid</th><th scope="col">Gated valid</th><th scope="col">Regularities: model vs gate alone</th><th scope="col">Held-out loss vs gate alone</th><th scope="col">Structures a second (diffusion)</th></tr></thead><tbody>${rows.join('')}${st.join('')}</tbody></table></div>`;
 }
 // numbers inside the expanders, read from the record (never typed by hand)
 function binds(run) {
@@ -260,6 +260,21 @@ async function rerun() {
   finally { S.busy = false; $('rerun').disabled = false; }
 }
 
+// one unit of the sealed run, in a fresh page (scripts/headless.mjs units drives them in the protocol's order): the sealed
+// runPreset / runStranger, the device's pool emptied first, an error recorded against the unit, the result posted
+async function sealUnit(key) {
+  const be = await backend(), [kind, a, b] = key.split('_'), STR = ['invoice', 'recipe', 'sql'];
+  if (be && typeof be.trim === 'function') be.trim();
+  let r;
+  try {
+    if (kind === 'preset') r = await PROTOCOL.runPreset(be, a, Number(b), { keepModels: true });
+    else { const s = await getJSON(`data/stranger/${a}.json`); r = await PROTOCOL.runStranger(be, s, PROTOCOL.PROTOCOL.seeds[STR.indexOf(a) % PROTOCOL.PROTOCOL.seeds.length], {}); }
+  } catch (e) { r = kind === 'preset' ? { id: a, seed: Number(b), error: String(e && e.message || e) } : { name: a, error: String(e && e.message || e) }; }
+  if (r.model) { const p = PRESET.PRESETS[r.id]; await fetch(`/model/${r.id}`, { method: 'POST', body: JSON.stringify(BUNDLE.pack({ kind: p.kind, source: p.source, lang: p.lang || null, oracle: p.oracle || null }, r.model, { seed: r.seed, steps: r.train.steps, seconds: r.train.seconds }, { half: true })) }); delete r.model; }
+  await fetch(`/unit/${key}`, { method: 'POST', body: JSON.stringify({ ...r, backend: be && be.name }) });
+  return r.error ? `error: ${r.error}` : 'ok';
+}
+
 // ---- start --------------------------------------------------------------------------------------------------------------
 const ready = (async () => {
   const published = await getJSON('data/published.json');
@@ -293,4 +308,4 @@ const ready = (async () => {
   await backend(); $('raceOut').textContent = `Device: ${deviceName()}. Press Mint from noise.`;
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
-window.__build = { ready, S, render, rejudge, race, rerun, K: { GRAMMAR, SCHEMA, JUDGE, DENOISER, DIFFUSE, PRESET, BUNDLE, PROTOCOL, CLAIMS, NN, GPU } };
+window.__build = { ready, S, render, rejudge, race, rerun, sealUnit, K: { GRAMMAR, SCHEMA, JUDGE, DENOISER, DIFFUSE, PRESET, BUNDLE, PROTOCOL, CLAIMS, NN, GPU } };

@@ -1,0 +1,36 @@
+{
+ "name": "invoice",
+ "kind": "json",
+ "inferred": false,
+ "L": 28,
+ "S": 35,
+ "V": 54,
+ "examples": 400,
+ "rejected": 0,
+ "train": {
+  "steps": 280,
+  "seconds": 60.08,
+  "first": 2.425,
+  "last": 1.5343
+ },
+ "heldOut": {
+  "model": 1.5527,
+  "uniform": 2.1956,
+  "cells": 800
+ },
+ "diffusion": {
+  "ms": 1779,
+  "n": 32,
+  "valid": 32,
+  "novel": 32
+ },
+ "wallSeconds": 62.25,
+ "samples": [
+  "{\"sku\":\"DRY-1111\",\"qty\":11,\"unit\":\"kg\",\"price\":11.1,\"tax\":\"reduced\"}",
+  "{\"sku\":\"DRY-1111\",\"qty\":11,\"unit\":\"kg\",\"price\":11.1,\"tax\":\"reduced\"}",
+  "{\"sku\":\"DRY-1111\",\"qty\":11,\"unit\":\"kg\",\"price\":11.1,\"tax\":\"reduced\"}"
+ ],
+ "backend": "webgpu",
+ "attempts": 1,
+ "unitSeconds": 65
+}

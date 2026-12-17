@@ -1,0 +1,66 @@
+{
+ "id": "package",
+ "seed": 303,
+ "L": 51,
+ "S": 59,
+ "E": 635,
+ "V": 77,
+ "examples": 600,
+ "rejected": 0,
+ "train": {
+  "steps": 400,
+  "seconds": 150.72,
+  "first": 2.6201,
+  "last": 1.1853
+ },
+ "heldOut": {
+  "model": 0.9946,
+  "uniform": 2.472,
+  "cells": 891
+ },
+ "diffusion": {
+  "ms": 1426,
+  "runs": [
+   1602,
+   1426,
+   1328
+  ],
+  "forwards": 8,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.8412698412698413,
+  "gateRemasks": 2715,
+  "forced": 521
+ },
+ "autoregressive": {
+  "ms": 4691,
+  "runs": [
+   4346,
+   5411,
+   4691
+  ],
+  "forwards": 37,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.8553459119496856
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.2911392405063291
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "samples": [
+  "{\"name\":\"acho--pid\",\"version\":\"0.7.2\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"build\":\"esbuild src/index.js\"},\"dependencies\":{\"express\":\"^5.1.0\"}}",
+  "{\"name\":\"riha-clri\",\"version\":\"0.7.9\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"build\":\"tsc\"}}",
+  "{\"name\":\"mehh-gpid\",\"version\":\"2.6.7\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"build\":\"esbuild src/index.js\"}}"
+ ],
+ "backend": "webgpu",
+ "attempts": 1,
+ "unitSeconds": 176
+}

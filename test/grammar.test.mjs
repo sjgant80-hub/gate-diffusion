@@ -256,3 +256,21 @@ test('the machine groups edges by state pair, and its token sets are exact', () 
   const d = M(alt([seq([lit('a'), lit('b')]), seq([lit('a'), lit('c')])]));
   for (let s = 0; s < d.S; s++) { const seen = new Set(); for (let e = d.off[s]; e < d.off[s + 1]; e++) { assert.ok(!seen.has(d.etok[e]), 'deterministic: one edge per token'); seen.add(d.etok[e]); } }
 });
+
+test('edges the mutation gate asked about: first letters, short exclusions, integer edges, exact limits', () => {
+  const lg = (ir) => { const m = M(ir); same(grids(m).map((g) => text(m, g)), lang(ir)); return m; };
+  lg(chars('abc', 1, 2, [], 'a')); lg(chars('abc', 2, 2)); lg(chars('ab', 2, 3, ['ab'])); lg(chars('abc', 2, 3, ['ab', 'bca'], 'ab'));
+  lg(int(-3, 0)); lg(int(37, 452)); lg(int(-452, -37)); lg(int(105, 1210));
+  assert.ok(G.compileGrammar(chars('ab', 1, 64)).machine, 'a 64-letter string is inside the limit');
+  assert.match(G.compileGrammar(int(0, 1e20)).error, /bad number range/); assert.match(G.compileGrammar(int(-1e20, 0)).error, /bad number range/);
+  assert.ok(G.compileGrammar(words(Array.from({ length: 20000 }, (_, i) => String(i)))).machine, 'exactly 20,000 words is inside the limit');
+  // exactly the state limit: an alternative of N two-token sequences builds N + 2 states before determinising
+  const two = (n) => alt(Array.from({ length: n }, () => seq([oneOf(['a']), oneOf(['b'])])));
+  assert.ok(G.compileGrammar(two(59998)).machine, '60,000 states is inside the limit');
+  assert.match(G.compileGrammar(two(59999)).error, /too many states/);
+  // exactly the edge limit: n first tokens, then up to 49 of 3,000 letters, plus 50 PAD edges = 150,000
+  const wide = Array.from({ length: 3000 }, (_, i) => String.fromCodePoint(0x4e00 + i)).join('');
+  const many = (n) => seq([oneOf(Array.from({ length: n }, (_, i) => 'q' + i)), chars(wide, 1, 49)]);
+  const exact = G.compileGrammar(many(2950)); assert.ok(exact.machine, exact.error); assert.equal(exact.machine.E, 150000);
+  assert.match(G.compileGrammar(many(2951)).error, /too many edges/);
+});

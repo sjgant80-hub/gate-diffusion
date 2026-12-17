@@ -3,7 +3,8 @@
 // Ollama on this machine (nothing is sent anywhere). Writes data/buyer-walk.json; every point is then checked by hand
 // against the page and marked answered or fixed. The model is named on the command line (or WALK_MODEL), never in the record.
 //   node scripts/buyer-walk.mjs <local model>
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { request } from 'node:http';
 
 const model = process.argv[2] || process.env.WALK_MODEL;
 if (!model) { console.error('name the local model: node scripts/buyer-walk.mjs <model>'); process.exit(2); }
@@ -20,12 +21,24 @@ const PERSONAS = [
   ['Developer', 'a developer who will put a schema in, train it, export it and run it in CI'],
 ];
 const ask = async (persona, brief) => {
-  const prompt = `You are ${brief}. You have opened this product page cold. Its full visible text (all expanders open) and its controls follow.\n\nCONTROLS:\n${controls.join('\n')}\n\nPAGE TEXT:\n${text.slice(0, 14000)}\n\nAs ${persona}, list the 3 to 6 most important things you still need that the page does NOT already answer, or that confuse you. Be concrete. If the page already answers something, do not list it. Reply as a JSON array of short strings and nothing else.`;
-  const r = await fetch('http://localhost:11434/api/generate', { method: 'POST', body: JSON.stringify({ model, prompt, stream: false, options: { temperature: 0.2, num_ctx: 8192 } }) });
-  const j = await r.json(); const out = String(j.response || '');
+  const prompt = `You are ${brief}. You have opened this product page cold. Its full visible text (all expanders open) and its controls follow.\n\nCONTROLS:\n${controls.join('\n')}\n\nPAGE TEXT:\n${text.slice(0, 11000)}\n\nAs ${persona}, list the 3 to 6 most important things you still need that the page does NOT already answer, or that confuse you. Be concrete. If the page already answers something, do not list it. Reply as a JSON array of short strings and nothing else.`;
+  // node:http with no header timeout: a busy machine can take minutes to read the page before it writes a word
+  const out = await new Promise((ok, no) => {
+    const req = request({ host: '127.0.0.1', port: 11434, path: '/api/generate', method: 'POST', headers: { 'content-type': 'application/json' } }, (res) => {
+      let text = '', buf = '';
+      res.on('data', (c) => { buf += c.toString('utf8'); let k; while ((k = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, k); buf = buf.slice(k + 1); if (line.trim()) text += JSON.parse(line).response || ''; } });
+      res.on('end', () => ok(text)); res.on('error', no);
+    });
+    req.on('error', no); req.end(JSON.stringify({ model, prompt, stream: true, options: { temperature: 0.2, num_ctx: 8192 } }));
+  });
   try { return JSON.parse(out.slice(out.indexOf('['), out.lastIndexOf(']') + 1)); } catch { return [out.trim()]; }
 };
-const results = [];
-for (const [p, brief] of PERSONAS) { const t = Date.now(); const points = await ask(p, brief); results.push({ persona: p, points }); console.log(`${p} (${((Date.now() - t) / 1000).toFixed(0)} s):`); for (const x of points) console.log('  - ' + x); }
-writeFileSync('data/buyer-walk.json', JSON.stringify({ model: 'a local model via Ollama on the builder\'s machine', at: new Date().toISOString(), words: text.split(/\s+/).length, controls: controls.length, results }, null, 1) + '\n');
+// resumable: personas already walked (data/buyer-walk.json) are kept
+const prior = existsSync('data/buyer-walk.json') ? JSON.parse(readFileSync('data/buyer-walk.json', 'utf8')).results : [];
+const results = prior.filter((r) => PERSONAS.some(([p]) => p === r.persona));
+const save = () => writeFileSync('data/buyer-walk.json', JSON.stringify({ model: 'a local model via Ollama on the builder\'s machine', at: new Date().toISOString(), words: text.split(/\s+/).length, controls: controls.length, results }, null, 1) + '\n');
+for (const [p, brief] of PERSONAS) {
+  if (results.some((r) => r.persona === p)) continue;
+  const t = Date.now(); const points = await ask(p, brief); results.push({ persona: p, points }); save(); console.log(`${p} (${((Date.now() - t) / 1000).toFixed(0)} s):`); for (const x of points) console.log('  - ' + x); }
+save();
 console.log('data/buyer-walk.json written');

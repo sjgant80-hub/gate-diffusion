@@ -1,0 +1,66 @@
+{
+ "id": "code",
+ "seed": 202,
+ "L": 59,
+ "S": 1034,
+ "E": 63768,
+ "V": 75,
+ "examples": 600,
+ "rejected": 0,
+ "train": {
+  "steps": 400,
+  "seconds": 170.1,
+  "first": 3.9542,
+  "last": 1.4335
+ },
+ "heldOut": {
+  "model": 1.0748,
+  "uniform": 3.6932,
+  "cells": 1612
+ },
+ "diffusion": {
+  "ms": 2321,
+  "runs": [
+   2477,
+   2108,
+   2321
+  ],
+  "forwards": 8,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.2952755905511811,
+  "gateRemasks": 3082,
+  "forced": 497
+ },
+ "autoregressive": {
+  "ms": 5105,
+  "runs": [
+   5253,
+   4477,
+   5105
+  ],
+  "forwards": 39,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.3188405797101449
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "samples": [
+  "function divesTax(n, v, y) {\n  var rur = n * 49;\n  return r;\n}",
+  "function divPrSce(y) {\n  var rerur = sur / 93;\n  return r;\n}",
+  "function diresSre(x, v, v) {\n  var our = y * 40;\n  return r;\n}"
+ ],
+ "backend": "webgpu",
+ "attempts": 1,
+ "unitSeconds": 200
+}

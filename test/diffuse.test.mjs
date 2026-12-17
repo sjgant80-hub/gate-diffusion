@@ -107,3 +107,47 @@ test('one training step: the score covers only masked cells with a real choice',
   await assert.rejects(D.trainStep(plain, net, m, grids, mulberry32(3), 1, {}), /could not run/);
   const A = allowed(m, new Int32Array(m.L).fill(-1)); assert.ok(A.some((x) => x === 1));
 });
+
+// the sealed code's exact behaviour on fixed seeds (written from the sealed commit): any change to sampling, scheduling,
+// counting or training shows here, not only a change that breaks validity
+const GOLD = {"d":{"t":["{kA,vzzy,o[1,1]}","{kA,vxxz,o[1,1]}","{kA,vxz,o[1,1]}","{kA,vxxx,o[2,1]}","{kA,vzyx,o[1,2]}"],"s":{"forwards":8,"gateRemasks":156,"forced":30,"steps":8},"tr":[[4,10],[5,6],[9,7],[10,4],[11,3],[13,2],[13,0],[13,0]]},"d2":{"t":["{kA,vxxy,o[1,1]}","{kA,vxzz,o[2,1]}","{kA,vxzz,o[1,1]}","{kA,vzzy,o[1,1]}"],"s":{"forwards":5,"gateRemasks":100,"forced":24,"steps":5}},"a":{"t":["{kA,vxx,o[1]}","{kA,vyxx,o[]}","{kA,vz,o[1,1]}","{kB,vx,o[2,1]}","{kB,vz,o[]}"],"s":{"forwards":6,"forced":37}},"a2":{"t":["{kA,vx,o[1]}","{kA,vz,o[]}","{kA,vyy,o[]}"],"s":{"forwards":5,"forced":25}},"g":{"t":["{kB,vyx,o[2]}","{kB,vzzy,o[1,2]}","{kA,vzyx,o[2,1]}","{kB,vxz,o[1,1]}","{kA,vzz,o[1,1]}"],"s":{"forwards":0,"gateRemasks":0,"forced":29,"steps":8}},"u":{"t":[[3,9,8,3,8,8,6,3,8,4,13,8,9],[3,8,3,8,6,3,10,9,11,6,8,3,9],[8,3,8,3,10,8,8,8,9,12,3,4,5],[3,7,7,8,3,4,3,3,9,3,1,11,3]],"s":{"forwards":8,"gateRemasks":0,"forced":0,"steps":8}},"gr":{"t":["{kA,vxxy,o[1,1]}","{kA,vxxy,o[1,1]}"],"s":{"forwards":8,"gateRemasks":64,"forced":12,"steps":8}},"step":1.3390703640485058,"curve":[1.490428342551167,1.2294377299451629,1.1922076692005963,1.16274099761625,1.077505836278489,1.038445040434938,1.26652321163339,1.2431257678111693,1.2621697632476985,1.254449631806474,1.0088602872313954,1.2094429023828406,1.1647684455411778,0.8919114242557228,1.085236758958869,0.9210753121112921,0.9713196592881426,1.178598645816465,1.2232145350299282,1.0728077419485,0.9470922252863667,0.9034741575232343,0.8436973500742863,0.7406244860566699,0.8003991066578153],"h":{"model":0.9400562551002295,"uniform":0.994573516050245,"cells":43},"h2":{"model":0.8230898215769297,"uniform":0.9656287526795139,"cells":24}};
+test('golden: every mode is exactly reproducible from its seed', async () => {
+  const T = (r) => r.grids.map((g) => detokenize(m, g)), near = (a, b, tol = 1e-5) => assert.ok(Math.abs(a - b) <= tol * (1 + Math.abs(b)), `${a} vs ${b}`);
+  const net = makeDenoiser({ V: m.V, L: m.L, seed: 4, ...SMALL });
+  const d = await D.diffuseGrids(cpuBackend, net, m, 5, { seed: 3 });
+  assert.deepEqual(T(d), GOLD.d.t); assert.deepEqual(d.stats, GOLD.d.s); assert.deepEqual(d.trace.map((x) => [x.grid.filter((v) => v >= 0).length, x.events.length]), GOLD.d.tr);
+  const d2 = await D.diffuseGrids(cpuBackend, net, m, 4, { seed: 8, temp: 0.5, steps: 5 }); assert.deepEqual(T(d2), GOLD.d2.t); assert.deepEqual(d2.stats, GOLD.d2.s);
+  const a = await D.autoregressive(cpuBackend, net, m, 5, { seed: 1 }); assert.deepEqual(T(a), GOLD.a.t); assert.deepEqual(a.stats, GOLD.a.s);
+  const a2 = await D.autoregressive(cpuBackend, net, m, 3, { seed: 2, temp: 0.5 }); assert.deepEqual(T(a2), GOLD.a2.t); assert.deepEqual(a2.stats, GOLD.a2.s);
+  const g = await D.diffuseGrids(cpuBackend, null, m, 5, { seed: 9 }); assert.deepEqual(T(g), GOLD.g.t); assert.deepEqual(g.stats, GOLD.g.s);
+  const u = await D.diffuseGrids(cpuBackend, net, m, 4, { seed: 2, gate: false }); assert.deepEqual(u.grids.map((x) => Array.from(x)), GOLD.u.t); assert.deepEqual(u.stats, GOLD.u.s);
+  const gr = await D.diffuseGrids(cpuBackend, net, m, 2, { seed: 3, greedy: true }); assert.deepEqual(T(gr), GOLD.gr.t); assert.deepEqual(gr.stats, GOLD.gr.s);
+  const n2 = makeDenoiser({ V: m.V, L: m.L, seed: 7, ...SMALL });
+  near(await D.trainStep(cpuBackend, n2, m, grids, mulberry32(3), 1, { batch: 8 }), GOLD.step);
+  const tr = await D.train(cpuBackend, n2, m, grids.slice(0, 40), { steps: 25, batch: 8, lr: 1e-2, seed: 1 });
+  assert.equal(tr.curve.length, GOLD.curve.length); tr.curve.forEach((x, i) => near(x, GOLD.curve[i], 1e-4));
+  const h = await D.heldOut(cpuBackend, n2, m, grids.slice(40), { seed: 2 }); near(h.model, GOLD.h.model, 1e-4); near(h.uniform, GOLD.h.uniform); assert.equal(h.cells, GOLD.h.cells);
+  const h2 = await D.heldOut(cpuBackend, n2, m, grids.slice(40), { seed: 2, rate: 0.3 }); near(h2.model, GOLD.h2.model, 1e-4); near(h2.uniform, GOLD.h2.uniform); assert.equal(h2.cells, GOLD.h2.cells);
+});
+
+// a network whose MASK and PAD embeddings sit far apart, so feeding a cell as the wrong one changes what is minted
+const GOLD2 = {"d":{"t":["{kB,vzyx,o[]}","{kB,vz,o[]}","{kB,vz,o[]}","{kB,vy}","{kB,vy,o[]}","{kB,vxzy,o[1]}","{kB,vyxx,o[2]}","{kB,vyyy,o[2,1]}"],"s":{"forwards":8,"gateRemasks":303,"forced":57,"steps":8}},"a":{"t":["{kB,vy}","{kA,vy}","{kB,vy}","{kA,vy}","{kB,vy}","{kA,vy}","{kA,vy}","{kB,vy}"],"s":{"forwards":3,"forced":80}}};
+test('golden: what each cell is shown (token, PAD or MASK) decides the result', async () => {
+  const net = makeDenoiser({ V: m.V, L: m.L, seed: 5, d: 4, H: 8, D: 8, win: 1, A: 4 });
+  for (let j = 0; j < 4; j++) { net.E.E[m.V * 4 + j] = 6; net.E.E[0 * 4 + j] = -6; }
+  for (let q = 0; q < net.Wo.W.length; q++) net.Wo.W[q] *= 8;
+  const T = (r) => r.grids.map((g) => detokenize(m, g));
+  const d = await D.diffuseGrids(cpuBackend, net, m, 8, { seed: 4 }); assert.deepEqual(T(d), GOLD2.d.t); assert.deepEqual(d.stats, GOLD2.d.s);
+  const a = await D.autoregressive(cpuBackend, net, m, 8, { seed: 6 }); assert.deepEqual(T(a), GOLD2.a.t); assert.deepEqual(a.stats, GOLD2.a.s);
+});
+
+// a network that rates PAD above everything: the gate must re-mask it wherever it cannot go, and the count is exact
+const GOLD3 = {"d":{"t":["{kA,vy}","{kB,vz}","{kA,vx}","{kB,vy}","{kB,vy}","{kA,vy}","{kA,vy}","{kA,vy}"],"s":{"forwards":8,"gateRemasks":123,"forced":65,"steps":8}},"a":{"t":["{kB,vy}","{kA,vy}","{kB,vy}","{kA,vy}","{kB,vy,o[2,2]}","{kA,vy}","{kA,vy}","{kB,vy}"],"s":{"forwards":6,"forced":77}}};
+test('golden: the gate re-masks a favoured but forbidden token, counted exactly', async () => {
+  const net = makeDenoiser({ V: m.V, L: m.L, seed: 5, d: 4, H: 8, D: 8, win: 1, A: 4 });
+  for (let j = 0; j < 4; j++) { net.E.E[m.V * 4 + j] = 6; net.E.E[0 * 4 + j] = -6; }
+  net.Wo.b[0] = 50;
+  const T = (r) => r.grids.map((g) => detokenize(m, g));
+  const d = await D.diffuseGrids(cpuBackend, net, m, 8, { seed: 4 }); assert.deepEqual(T(d), GOLD3.d.t); assert.deepEqual(d.stats, GOLD3.d.s);
+  const a = await D.autoregressive(cpuBackend, net, m, 8, { seed: 6 }); assert.deepEqual(T(a), GOLD3.a.t); assert.deepEqual(a.stats, GOLD3.a.s);
+});

@@ -1,0 +1,62 @@
+{
+ "model": "a local model via Ollama on the builder's machine",
+ "at": "2026-12-17T09:19:17.888Z",
+ "words": 2512,
+ "controls": 25,
+ "results": [
+  {
+   "persona": "CEO",
+   "points": [
+    "What is the current status of the product?",
+    "How much does it cost to use?",
+    "What are the technical requirements for running the software?",
+    "What is the expected output volume and quality?",
+    "How does it compare to existing solutions in terms of features and performance?",
+    "What is the process for integrating this into our existing systems?"
+   ]
+  },
+  {
+   "persona": "CFO",
+   "points": [
+    "What is the exact cost per month to run this solution?",
+    "How does the solution scale with increasing schema complexity?",
+    "What is the impact on the company's data privacy and security?",
+    "Are there any additional costs for self-hosting or air-gapped deployment?",
+    "How does this solution compare in cost and performance to using a metered external service?"
+   ]
+  },
+  {
+   "persona": "COO",
+   "points": [
+    "What are the specific steps to train the model with our own data?",
+    "How does the system ensure the generated structures are truly novel and not just copies of our examples?",
+    "What is the expected performance gain when using the offline minter on a laptop compared to running it in the browser?"
+   ]
+  },
+  {
+   "persona": "CTO/CISO",
+   "points": [
+    "What is the exact process for handling sensitive data?",
+    "Are there any logs or records kept on the server side?",
+    "How does the system ensure the integrity of the model over time?",
+    "What level of security is applied to the mutation gate and how is it tested?"
+   ]
+  },
+  {
+   "persona": "Team lead",
+   "points": [
+    ""
+   ]
+  },
+  {
+   "persona": "Developer",
+   "points": [
+    "What is the exact process for training the model with a custom schema and examples?",
+    "How does the model ensure the generated structures are novel and not just copies of the input examples?",
+    "What are the specific technical details of the WebGPU implementation used for the model's inference?",
+    "Can you provide more details on the mutation gate and how it ensures the integrity of the generated structures?",
+    "What are the system requirements for running the offline minter on a laptop or CI environment?"
+   ]
+  }
+ ]
+}

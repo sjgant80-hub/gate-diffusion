@@ -107,3 +107,21 @@ test('malformed input at the edge returns null; a fatal backend error still prop
   const lost = { name: 'gpu', async gemm() { throw Object.assign(new Error('device lost'), { fatal: true }); } };
   await assert.rejects(denoiserForward(lost, net, ids, 2), /device lost/); await assert.rejects(denoiserBackward(lost, net, o.cache, new Float32Array(40)), /device lost/);
 });
+
+test('attention, made loud: three grids, every cell, still exactly the formula (forward and backward)', async () => {
+  const net = makeDenoiser({ ...CFG, seed: 21 }), ids3 = Int32Array.from([0, 5, 2, 4, 1, 1, 5, 3, 2, 2, 0, 5]);
+  for (const k of ['W1', 'Wg', 'Wl', 'W2', 'Wo', 'Wqkv', 'Wa']) for (let q = 0; q < net[k].b.length; q++) net[k].b[q] = 0.04 * ((q % 3) - 1) + 0.03;   // off every ReLU kink
+  for (let q = 0; q < net.Wqkv.W.length; q++) net.Wqkv.W[q] *= 3;
+  for (let q = 0; q < net.Wa.W.length; q++) net.Wa.W[q] *= 6;
+  const out = await denoiserForward(cpuBackend, net, ids3, 3), ref = reference(net, ids3, 3);
+  let spread = 0; for (let q = 0; q < ref.length; q++) { assert.ok(Math.abs(out.logits[q] - ref[q]) < 1e-3 * (1 + Math.abs(ref[q])), `logit ${q}: ${out.logits[q]} vs ${ref[q]}`); spread = Math.max(spread, Math.abs(ref[q])); }
+  assert.ok(spread > 1, 'the attention is loud enough to matter');
+  const coef = Float64Array.from({ length: 3 * CFG.L * CFG.V }, (_, q) => Math.cos(q * 0.9));
+  const lossOf = async () => { const o = await denoiserForward(cpuBackend, net, ids3, 3); let s = 0; for (let q = 0; q < coef.length; q++) s += coef[q] * o.logits[q]; return s; };
+  const ps = denoiserParams(net); for (const p of ps) p.g.fill(0);
+  const o = await denoiserForward(cpuBackend, net, ids3, 3); await denoiserBackward(cpuBackend, net, o.cache, Float32Array.from(coef));
+  for (const p of ps) for (let q = 0; q < p.w.length; q += Math.max(1, Math.floor(p.w.length / 7))) {
+    const keep = p.w[q], h = 2e-3; p.w[q] = keep + h; const up = await lossOf(); p.w[q] = keep - h; const dn = await lossOf(); p.w[q] = keep;
+    const num = (up - dn) / (2 * h); assert.ok(Math.abs(num - p.g[q]) < 5e-2 * (1 + Math.abs(num)), `grad ${q}: ${num} vs ${p.g[q]}`);
+  }
+});

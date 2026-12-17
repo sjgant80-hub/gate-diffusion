@@ -1,0 +1,66 @@
+{
+ "id": "code",
+ "seed": 303,
+ "L": 59,
+ "S": 1034,
+ "E": 63768,
+ "V": 75,
+ "examples": 600,
+ "rejected": 0,
+ "train": {
+  "steps": 400,
+  "seconds": 212.12,
+  "first": 4.1482,
+  "last": 1.4416
+ },
+ "heldOut": {
+  "model": 1.0146,
+  "uniform": 3.7106,
+  "cells": 1517
+ },
+ "diffusion": {
+  "ms": 1785,
+  "runs": [
+   1820,
+   1785,
+   1562
+  ],
+  "forwards": 8,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.1541501976284585,
+  "gateRemasks": 3724,
+  "forced": 492
+ },
+ "autoregressive": {
+  "ms": 3582,
+  "runs": [
+   3582,
+   2982,
+   3725
+  ],
+  "forwards": 36,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.45652173913043476
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "samples": [
+  "function divesTax(amt, a, v) {\n  var at = a * 37;\n  return v;\n}",
+  "function divToTae(b) {\n  var nunur = nuty / 58;\n  return re;\n}",
+  "function tivesSre(amtnmt) {\n  var out = am * 38;\n  return r;\n}"
+ ],
+ "backend": "webgpu",
+ "attempts": 1,
+ "unitSeconds": 234
+}

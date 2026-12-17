@@ -242,7 +242,7 @@ details.honest li{margin:4px 0}
       <p class="out" id="raceOut">Device: checking.</p>
     </div>
   </div>
-  <p class="facet" id="facet" aria-live="polite">Sealing now · the gold faces are its claims</p>
+  <p class="facet" id="facet" aria-live="polite">2 claims passed · 2 failed and kept · point at a face</p>
 </header>
 
 <section class="pad" id="yours">
@@ -289,7 +289,7 @@ details.honest li{margin:4px 0}
   <div class="wrap">
     <p class="kline reveal">The sealed run</p>
     <h2 class="claim reveal">One sealed run. <b>Every number re-derived here.</b></h2>
-    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. <span class="tag gd">sealing now</span></div></div></div>
+    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="bad">0.0%</span><span class="arrow">→</span><span class="now">100.0%</span></div><div class="lab">valid: the network alone, then with the gate (2784 gated structures judged)</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">1×</span><span class="arrow">→</span><span class="now">2.8×</span></div><div class="lab">faster than the same model left to right, pooled</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">0%</span><span class="arrow">→</span><span class="now">99.5%</span></div><div class="lab">of minted structures new (not a training example)</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">60 s</span><span class="arrow">→</span><span class="now">96/96</span></div><div class="lab">stranger schemas: longest training, then valid minted</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div></div>
   </div>
 </section>
 
@@ -297,8 +297,8 @@ details.honest li{margin:4px 0}
   <div class="wrap">
     <p class="kline reveal">The claims, written down first</p>
     <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
-    <div class="stack reveal" id="claimStack"><div class="srow gold"><div class="d">D1</div><div class="nm"><b>Every minted structure passes the gate</b><span>the run has not been made</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">D2</div><div class="nm"><b>Parallel diffusion is at least 4× faster than left-to-right</b><span>the run has not been made</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">D3</div><div class="nm"><b>It generalises: new values, learned regularities</b><span>the run has not been made</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">D4</div><div class="nm"><b>A stranger&#39;s schema mints valid structures within 60 s of training</b><span>the run has not been made</span><span class="tag gd">sealing now</span></div></div></div>
-    <div class="tablewrap reveal" id="perPreset"><p class="dim">Every preset, every seed, in one table: <span class="tag gd">sealing now</span></p></div>
+    <div class="stack reveal" id="claimStack"><div class="srow "><div class="d">D1</div><div class="nm"><b>Every minted structure passes the gate</b><span>2784 of 2784 accepted · 0 failures</span><span class="tag cy">pass</span></div></div><div class="srow red"><div class="d">D2</div><div class="nm"><b>Parallel diffusion is at least 4× faster than left-to-right</b><span>2.79× pooled · package 3.4× · service 2.3× · code 2.2× · dotcube 4.1×</span><span class="tag rd">fail · kept</span></div></div><div class="srow red"><div class="d">D3</div><div class="nm"><b>It generalises: new values, learned regularities</b><span>novel 99.5% · lift package +0.53 · service +0.59 · code +0.20 · dotcube +0.76</span><span class="tag rd">fail · kept</span></div></div><div class="srow "><div class="d">D4</div><div class="nm"><b>A stranger&#39;s schema mints valid structures within 60 s of training</b><span>invoice 60.08 s, 32/32 valid, loss ×0.71 · recipe 60.15 s, 32/32 valid, loss ×0.40 · sql 60.38 s, 32/32 valid, loss ×0.37</span><span class="tag cy">pass</span></div></div></div>
+    <div class="tablewrap reveal" id="perPreset"><div class="tablewrap"><table><caption>Every preset over 3 sealed seeds, then the 3 stranger sets · webgpu · 2412 s in all</caption><thead><tr><th scope="col">Schema</th><th scope="col">Cells</th><th scope="col">Speed-up</th><th scope="col">Network calls</th><th scope="col">Network alone valid</th><th scope="col">Gated valid</th><th scope="col">Regularities: model vs gate alone</th><th scope="col">Held-out loss vs gate alone</th><th scope="col">Structures a second (diffusion)</th></tr></thead><tbody><tr><th scope="row">package.json</th><td>51</td><td class="fail">3.37×</td><td>24 vs 115</td><td class="fail">0/96</td><td class="pass">288/288</td><td class="pass">0.79 vs 0.25</td><td>×0.39</td><td>24.4</td></tr><tr><th scope="row">service config</th><td>33</td><td class="fail">2.30×</td><td>24 vs 74</td><td class="fail">0/96</td><td class="pass">288/288</td><td class="pass">0.66 vs 0.07</td><td>×0.27</td><td>26.3</td></tr><tr><th scope="row">JS function</th><td>59</td><td class="fail">2.16×</td><td>24 vs 111</td><td class="fail">0/96</td><td class="pass">288/288</td><td class="fail">0.20 vs 0.00</td><td>×0.27</td><td>14.7</td></tr><tr><th scope="row">dot-cube block</th><td>72</td><td class="pass">4.13×</td><td>24 vs 108</td><td class="fail">0/96</td><td class="pass">288/288</td><td class="pass">1.00 vs 0.24</td><td>×0.79</td><td>35.9</td></tr><tr><th scope="row">stranger · invoice</th><td>28</td><td colspan="2">60.08 s · 280 steps</td><td>—</td><td class="pass">32/32</td><td>novel 32/32</td><td class="pass">×0.71</td><td>18.0</td></tr><tr><th scope="row">stranger · recipe (no schema)</th><td>39</td><td colspan="2">60.15 s · 329 steps</td><td>—</td><td class="pass">32/32</td><td>novel 32/32</td><td class="pass">×0.40</td><td>20.5</td></tr><tr><th scope="row">stranger · sql</th><td>62</td><td colspan="2">60.38 s · 157 steps</td><td>—</td><td class="pass">32/32</td><td>novel 32/32</td><td class="pass">×0.37</td><td>5.7</td></tr></tbody></table></div></div>
   </div>
 </section>
 
@@ -310,7 +310,8 @@ details.honest li{margin:4px 0}
     <details class="honest reveal" id="about"><summary>What it is, in plain words</summary><div class="in">
       <p><b>Gate Diffusion makes new, valid structured data: JSON configs, code that follows a template, Konomi dot-cube messages.</b> You give it the rules (a schema) and some examples. It learns what your examples look like and writes new ones.</p>
       <p>A chatbot writes one word after another, left to right, and can break the format halfway. Gate Diffusion starts from a grid of noise and settles every cell at once, in 8 rounds. A gate built from your schema checks every round, so the finished structure is valid every time.</p>
-      <p>It runs in your browser, on your own graphics chip (WebGPU) when there is one. Nothing you paste or load leaves the tab. When you are done you take the trained generator home as one file.</p>
+      <p>It runs in your browser, on your own graphics chip (WebGPU) when there is one. Nothing you paste or load leaves the tab. When you are done you take the trained generator home as one file, and mint from it in a browser or on the command line.</p>
+      <p><b>Status: shipped.</b> Live, open source (MIT), every kernel mutation-gated, four claims sealed before the run and judged on this page from the record.</p>
     </div></details>
 
     <details class="honest reveal" id="start"><summary>Start here: four steps</summary><div class="in">
@@ -318,7 +319,7 @@ details.honest li{margin:4px 0}
         <li><b>Watch the race.</b> At the top, pick a schema and press <b>Mint from noise</b>. Left: the gate diffusion grid settles in 8 network calls. Right: the same network writes one cell at a time.</li>
         <li><b>Bring your own.</b> In <a href="#yours">Train a generator on your own data</a>, paste a JSON Schema (or none), a code template, or a dot-cube vocabulary, and at least 20 examples. Or press <b>Load files</b>. Press <b>Check</b>: it builds the gate and reads your examples into it.</li>
         <li><b>Train.</b> Choose the seconds (60 is the sealed budget) and press <b>Train</b>. The loss curve draws live. Then press <b>Mint from your model</b>: every result is shown with the independent judge's verdict and whether it is new.</li>
-        <li><b>Take it home.</b> <b>Download minted</b> gives you the structures. <b>Download model bundle</b> gives you the generator. <b>Download offline minter</b> gives you this page with your model inside: open it anywhere, with no network.</li>
+        <li><b>Take it home.</b> <b>Download minted</b> gives you the structures. <b>Download model bundle</b> gives you the generator. <b>Download offline minter</b> gives you this page with your model inside: open it anywhere, with no network. In CI or on a server: <code>node scripts/mint.mjs gate-diffusion-bundle.json 1000 &gt; minted.jsonl</code> (from the repository; it judges every line and exits non-zero if one fails).</li>
       </ol>
       <p>Templates use holes: <code>{{ident:3-10}}</code> a name, <code>{{idents:1-3}}</code> a list of names, <code>{{int:0-99}}</code> a whole number, <code>{{one:a|b|c}}</code> a choice, <code>{{text:1-12}}</code> lowercase words. Put <code>---</code> on its own line between multi-line examples.</p>
     </div></details>
@@ -349,7 +350,29 @@ details.honest li{margin:4px 0}
       <h4>4 · Keep the surest, re-mask the rest, eight times</h4>
       <p>Of the drawn grid, the surest cells are kept and the rest go back to noise for the next step. A cosine schedule keeps few early and many late; a cell with one possible token is always kept, free. Any part of a valid grid can still be completed, so no step can paint the grid into a corner. Step 8 keeps everything, and the finished text goes to an independent judge that shares no code with the gate.</p>
       <h4>One real grid, as the sealed run minted it</h4>
-      <div class="trace" id="trace">The service-config preset's first sealed seed is drawn here once the run is on file. <span class="tag gd">sealing now</span></div>
+      <div class="trace" id="trace"><b>step 1</b> · 27 proposals re-masked by the gate
+{&quot;service&quot;:▒,&quot;env&quot;:▒,&quot;region&quot;:▒,&quot;replicas&quot;:▒,&quot;memoryMb&quot;:▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+
+<b>step 2</b> · 25 proposals re-masked by the gate
+{&quot;service&quot;:▒,&quot;env&quot;:▒,&quot;region&quot;:▒,&quot;replicas&quot;:▒,&quot;memoryMb&quot;:▒▒▒▒▒▒▒0▒▒▒▒▒▒▒▒▒▒▒▒▒
+
+<b>step 3</b> · 22 proposals re-masked by the gate
+{&quot;service&quot;:▒,&quot;env&quot;:▒,&quot;region&quot;:▒,&quot;replicas&quot;:▒,&quot;memoryMb&quot;:▒▒▒,&quot;port&quot;:▒0▒0▒▒▒▒▒▒▒▒▒▒▒▒▒
+
+<b>step 4</b> · 19 proposals re-masked by the gate
+{&quot;service&quot;:▒,&quot;env&quot;:&quot;staging&quot;,&quot;region&quot;:▒,&quot;replicas&quot;:▒,&quot;memoryMb&quot;:▒▒▒,&quot;port&quot;:▒0▒0,&quot;debug&quot;:false,&quot;owner&quot;:&quot;▒▒▒▒▒▒▒▒
+
+<b>step 5</b> · 16 proposals re-masked by the gate
+{&quot;service&quot;:▒,&quot;env&quot;:&quot;staging&quot;,&quot;region&quot;:▒,&quot;replicas&quot;:2,&quot;memoryMb&quot;:2▒▒,&quot;port&quot;:▒0▒0,&quot;debug&quot;:false,&quot;owner&quot;:&quot;▒▒▒r&quot;▒▒▒
+
+<b>step 6</b> · 12 proposals re-masked by the gate
+{&quot;service&quot;:&quot;web&quot;,&quot;env&quot;:&quot;staging&quot;,&quot;region&quot;:▒,&quot;replicas&quot;:2,&quot;memoryMb&quot;:256,&quot;port&quot;:▒080,&quot;debug&quot;:false,&quot;owner&quot;:&quot;▒n▒r&quot;}
+
+<b>step 7</b> · 4 proposals re-masked by the gate
+{&quot;service&quot;:&quot;web&quot;,&quot;env&quot;:&quot;staging&quot;,&quot;region&quot;:&quot;ap-south&quot;,&quot;replicas&quot;:2,&quot;memoryMb&quot;:256,&quot;port&quot;:3080,&quot;debug&quot;:false,&quot;owner&quot;:&quot;ingr&quot;}
+
+<b>step 8</b> · 0 proposals re-masked by the gate
+{&quot;service&quot;:&quot;web&quot;,&quot;env&quot;:&quot;staging&quot;,&quot;region&quot;:&quot;ap-south&quot;,&quot;replicas&quot;:2,&quot;memoryMb&quot;:256,&quot;port&quot;:3080,&quot;debug&quot;:false,&quot;owner&quot;:&quot;ingr&quot;}</div>
     </div></details>
 
     <details class="honest reveal" id="blueprint"><summary>The blueprint: how it is built, organ by organ</summary><div class="in">
@@ -370,7 +393,8 @@ details.honest li{margin:4px 0}
 
     <details class="honest reveal" id="adopt"><summary>Adoption: what it does for your business, and how to roll it out</summary><div class="in">
       <p><b>Where it pays.</b> Anywhere a team produces structured data at volume and a broken record costs time: configuration for many services, test fixtures, synthetic records for QA, code scaffolds, API payloads, agent-to-agent messages. Every output parses and passes your schema, so nothing downstream breaks on format.</p>
-      <p><b>Roll-out in four moves.</b> (1) Take one schema a team already owns and 200–500 real examples. (2) Train here for 60 seconds and mint 100; have the owner read them. (3) Export the bundle; check it into the repository beside the schema it was trained on. (4) Mint offline in CI or on a laptop whenever fixtures or configs are needed.</p>
+      <p><b>Roll-out in four moves.</b> (1) Take one schema a team already owns and 200–500 real examples. (2) Train here for 60 seconds and mint 100; have the owner read them. (3) Export the bundle; check it into the repository beside the schema it was trained on. (4) Mint in CI with <code>node scripts/mint.mjs</code>, or in the offline minter, whenever fixtures or configs are needed.</p>
+      <p><b>What it needs.</b> A browser with WebGPU (current Chrome and Edge; others with WebGPU switched on); without it the same code runs on the CPU, slower. Node 20 or later for the command-line minter, which runs the same kernels on the CPU (the page uses the graphics chip where it can). No server, no GPU rental, no account.</p>
       <p><b>What changes for the team.</b> Writing fixtures and config variants by hand stops. Calls to a hosted model for structured output stop: the generator is yours, on your hardware, and makes every structure in 8 network calls.</p>
     </div></details>
 
@@ -381,12 +405,20 @@ details.honest li{margin:4px 0}
       <div class="calc"><label>Structures a month<input id="cVol" type="number" min="0" value="100000"></label><label>Tokens a structure<input id="cTok" type="number" min="1" value="60"></label><label>Your price per 1M output tokens<input id="cPrice" type="number" min="0" step="0.01" placeholder="your rate"></label><button id="calc" class="btn ghost" type="button">Work it out</button></div>
       <p class="out" id="calcOut">Enter what you pay today for a million output tokens.</p>
       <p><b>COO.</b> Valid every time means no retry loops and no format repair step. A config generator for a new service is one schema and a few hundred examples away.</p>
-      <p><b>CTO / CISO.</b> Nothing leaves the browser tab: no upload, no telemetry, no API key. The engine is a single HTML file plus pinned kernels, open source (MIT), mutation-gated, with a hash seal over everything that can change a result. Data protection: your examples are processed locally, so no third-party processor is involved.</p>
+      <h4>Against what you use now</h4>
+      <div class="tablewrap"><table><thead><tr><th scope="col"></th><th scope="col">Gate Diffusion</th><th scope="col">Hosted language model</th><th scope="col">Rule-based fake-data generator</th></tr></thead><tbody>
+        <tr><th scope="row">Valid output</th><td class="pass">every structure, by construction, judged again</td><td>depends on the provider's structured-output mode or a retry loop</td><td>yes, field by field</td></tr>
+        <tr><th scope="row">Learns your data's patterns</th><td class="pass">yes, from your examples</td><td>from a prompt and examples, per call</td><td>no: each field is drawn on its own</td></tr>
+        <tr><th scope="row">Network calls a structure</th><td class="pass">8</td><td>one per output token</td><td>none</td></tr>
+        <tr><th scope="row">Where it runs, who sees the data</th><td class="pass">your device; nobody</td><td>the provider's servers</td><td>your device</td></tr>
+        <tr><th scope="row">Billing</th><td class="pass">none: your hardware</td><td>per token</td><td>none</td></tr>
+      </tbody></table></div>
+      <p><b>CTO / CISO.</b> Nothing leaves the browser tab: no upload, no telemetry, no API key. The engine is a single HTML file plus pinned kernels, open source (MIT), mutation-gated, with a hash seal over everything that can change a result. Data protection: your examples are processed locally, so no third-party processor is involved. There are no server-side logs: the page is static files and sends nothing. A bundle carries a fingerprint that is checked when it is loaded, so a damaged or altered file is refused.</p>
       <p><b>The teams.</b> Paste, check, train, mint, export. A template language anyone can read. Every result shows its verdict and whether it copies an example.</p>
       <h4>Deployment, support and ownership</h4>
-      <p>Zero-install: open the link. Self-host: copy <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code>, <code>icon.svg</code>, <code>vendor/fonts</code> and <code>data/</code> to any static host. Air-gapped: use the offline minter file. Supplied by AI Native Solutions; built by Kar; the source and every record are public on GitHub, and a bundle you export is yours outright.</p>
+      <p>Zero-install: open the link. Self-host: copy <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code>, <code>icon.svg</code>, <code>vendor/fonts</code> and <code>data/</code> to any static host; that host is the only cost. Air-gapped: use the offline minter file, or the command-line minter. Supplied by AI Native Solutions; built by Kar; the source and every record are public on GitHub, and a bundle you export is yours outright.</p>
       <h4>Risks, answered straight</h4>
-      <p><b>"Will it produce invalid output?"</b> No: the gate makes every structure valid, and the sealed run judged <span data-bind="minted">every</span> gated structures independently with <span data-bind="failures">0</span> failures. <b>"Does it just copy our data?"</b> The sealed run measured <span data-bind="novelty">its novelty</span> of minted structures as new. <b>"Is it faster?"</b> Pooled over the sealed run, <span data-bind="speedup">the measured factor</span> against the same network writing left to right.</p>
+      <p><b>"Will it produce invalid output?"</b> No: the gate makes every structure valid, and the sealed run judged <span data-bind="minted">2784</span> gated structures independently with <span data-bind="failures">0</span> failures. <b>"Does it just copy our data?"</b> The sealed run measured <span data-bind="novelty">99.5%</span> of minted structures as new. <b>"Is it faster?"</b> Pooled over the sealed run, <span data-bind="speedup">2.8×</span> against the same network writing left to right.</p>
     </div></details>
 
     <details class="honest reveal" id="paper"><summary>White paper: gate-constrained discrete diffusion</summary><div class="in">
@@ -399,11 +431,35 @@ details.honest li{margin:4px 0}
       <p><b>Evaluation.</b> Claims D1–D4 were registered and sealed before the run: validity under an independent judge, wall-clock speed-up, generalisation (novelty and learned regularities beyond the schema), and a stranger's schema inside a 60-second budget. The full record is <a href="data/run.json">data/run.json</a>; the bars are in <a href="CLAIMS.md">CLAIMS.md</a>; the seal is <a href="SEAL.json">SEAL.json</a>.</p>
     </div></details>
 
+    <details class="honest reveal" id="reds"><summary>The two reds, their causes, and the next round</summary><div class="in">
+      <p><b>D2 is red: <span data-bind="speedup">2.8×</span> pooled against a 4× bar.</b> Diffusion made 8 network calls a batch against 24 to 39 for left to right, 3.0 to 4.9× fewer, but each of its steps also draws a whole valid grid per row through the gate's lattice, on the CPU, one row after another. On this machine that gate work cost as much as the network calls it saved. Next round: the lattice draw batched on the graphics chip, all rows at once.</p>
+      <p><b>D3 is red on one preset: the JavaScript function's lift is 0.1999 against a 0.20 bar</b> (package +0.53, service +0.59, dot-cube +0.76, and 99.5% of everything minted is new). Its regularities ask for a whole name declared about 20 cells earlier to be copied; names are written letter by letter, and within one step each cell is drawn on its own, so a name can be half copied. Next round: names learned from the examples become single tokens, so a copy is one decision.</p>
+      <p>Neither bar was moved after the run. The attempts that produced no record are written down in <a href="RUNS.md">RUNS.md</a>.</p>
+    </div></details>
+
+    <details class="honest reveal" id="walk"><summary>The buyer walk: six personas read this page cold</summary><div class="in">
+      <p>Six buyer personas (CEO, CFO, COO, CTO/CISO, a non-technical team lead, a developer) were played by a local model on the builder's machine, reading this page's full text and controls; nothing was sent anywhere. Every point was checked against the page. The record is <a href="data/buyer-walk.json">data/buyer-walk.json</a>.</p>
+      <div class="tablewrap"><table><thead><tr><th scope="col">Asked</th><th scope="col">Where it is answered</th></tr></thead><tbody>
+        <tr><th scope="row">What is the status? (CEO)</th><td>Added to <i>What it is</i>: shipped, open source, gated, sealed.</td></tr>
+        <tr><th scope="row">What does it need to run? (CEO, developer)</th><td>Added to <i>Adoption</i>: <i>What it needs</i> (WebGPU browser or CPU, Node 20 for the command line).</td></tr>
+        <tr><th scope="row">How does it plug into our systems and CI? (CEO, developer)</th><td>Added: the command-line minter, <code>node scripts/mint.mjs</code>, in <i>Start here</i> and <i>Adoption</i>.</td></tr>
+        <tr><th scope="row">How fast, how good? (CEO)</th><td>Added: structures a second, per preset, in the sealed table; every minted structure shows its judge verdict.</td></tr>
+        <tr><th scope="row">How does it compare with what we use now? (CEO, CFO)</th><td>Added to the brochure: <i>Against what you use now</i>.</td></tr>
+        <tr><th scope="row">What does it cost to run, and to self-host? (CEO, CFO)</th><td>The brochure's calculator, from your own volume and rate; added: a static host is the only self-hosting cost.</td></tr>
+        <tr><th scope="row">How does it scale with a bigger schema? (CFO)</th><td>Added to <i>Limits</i>: cost grows with the schema, and the largest the gate accepts.</td></tr>
+        <tr><th scope="row">Data privacy, server logs, model integrity (CFO, CTO/CISO)</th><td>The CTO/CISO paragraph; added: no server-side logs, and the bundle fingerprint.</td></tr>
+        <tr><th scope="row">Are results new, or copies? (COO, developer)</th><td>Each minted result is tagged new or copy; D3: 99.5% new in the sealed run.</td></tr>
+        <tr><th scope="row">How is it tested; how is WebGPU used? (CTO/CISO, developer)</th><td>The blueprint: the mutation gate per kernel, the tiled WebGPU gemm checked against the CPU on load.</td></tr>
+        <tr><th scope="row">The team lead</th><td class="fail">The local model returned no points for this persona.</td></tr>
+      </tbody></table></div>
+    </div></details>
+
     <details class="honest reveal" id="limits"><summary>Limits, stated plainly</summary><div class="in">
       <p><b>The grammar is bounded.</b> Strings, lists and numbers have maximum sizes (16 characters and 4 items when the schema sets none), a whole runs to at most 256 cells, and a number range above 20,000 values is refused with a message saying how to narrow it.</p>
       <p><b>JSON Schema is the common subset.</b> type, properties, required, enum, const, anyOf, minimum, maximum, multipleOf (powers of ten), minLength, maxLength, items, minItems, maxItems, and patterns built from character classes with counts. oneOf, allOf, $ref, uniqueItems and patternProperties are refused by name, never silently ignored.</p>
       <p><b>The network is small</b> (a 24-wide embedding, a 192-wide global reading, 128-wide cells, one 32-wide attention head) so it trains in a minute in a browser. It learns the regularities a few hundred examples carry; the per-preset table shows where it beat the gate alone and where it fell short.</p>
       <p><b>Speed depends on length.</b> Diffusion always uses 8 network calls; left to right uses one per open cell. On short structures the gap is smaller, and the per-preset table shows each factor, including any below 4×.</p>
+      <p><b>Cost grows with the schema.</b> Training time grows with the number of cells and tokens; the gate's work grows with its automaton (its size is shown when you press Check). The largest schemas the gate accepts run to 256 cells, 60,000 states and 150,000 transitions.</p>
     </div></details>
   </div>
 </section>
@@ -2865,10 +2921,10 @@ function table(run) {
   const rows = Object.entries(s.byPreset).map(([k, b]) => {
     const ps = run.presets.filter((p) => p.id === k && !p.error), h = ps.map((p) => p.heldOut.model / p.heldOut.uniform);
     const ok = (x, bar) => (typeof x === 'number' && x >= bar ? 'pass' : 'fail');
-    return `<tr><th scope="row">${esc(names[k] || k)}</th><td>${ps[0] ? ps[0].L : '—'}</td><td class="${ok(b.speedup, 4)}">${f2(b.speedup)}×</td><td>${b.dF} vs ${b.arF}</td><td class="fail">${b.netValid}/${b.netN}</td><td class="pass">${ps.reduce((a, p) => a + p.diffusion.valid, 0)}/${ps.reduce((a, p) => a + p.diffusion.n, 0)}</td><td class="${ok(b.lift, 0.2)}">${f2(b.ruleModel)} vs ${f2(b.ruleGate)}</td><td>×${f2(h.reduce((a, x) => a + x, 0) / (h.length || 1))}</td></tr>`;
+    return `<tr><th scope="row">${esc(names[k] || k)}</th><td>${ps[0] ? ps[0].L : '—'}</td><td class="${ok(b.speedup, 4)}">${f2(b.speedup)}×</td><td>${b.dF} vs ${b.arF}</td><td class="fail">${b.netValid}/${b.netN}</td><td class="pass">${ps.reduce((a, p) => a + p.diffusion.valid, 0)}/${ps.reduce((a, p) => a + p.diffusion.n, 0)}</td><td class="${ok(b.lift, 0.2)}">${f2(b.ruleModel)} vs ${f2(b.ruleGate)}</td><td>×${f2(h.reduce((a, x) => a + x, 0) / (h.length || 1))}</td><td>${(32 * ps.length / Math.max(1e-9, ps.reduce((a, p) => a + p.diffusion.ms, 0) / 1000)).toFixed(1)}</td></tr>`;
   });
-  const st = (run.strangers || []).map((x) => x.error ? `<tr><th scope="row">${esc(x.name)}</th><td colspan="7" class="fail">${esc(x.error)}</td></tr>` : `<tr><th scope="row">stranger · ${esc(x.name)}${x.inferred ? ' (no schema)' : ''}</th><td>${x.L}</td><td colspan="2">${x.train.seconds} s · ${x.train.steps} steps</td><td>—</td><td class="${x.diffusion.valid === x.diffusion.n ? 'pass' : 'fail'}">${x.diffusion.valid}/${x.diffusion.n}</td><td>novel ${x.diffusion.novel}/${x.diffusion.n}</td><td class="${x.heldOut.model / x.heldOut.uniform <= 0.75 ? 'pass' : 'fail'}">×${f2(x.heldOut.model / x.heldOut.uniform)}</td></tr>`);
-  return `<div class="tablewrap"><table><caption>Every preset over 3 sealed seeds, then the 3 stranger sets · ${esc(run.backend)} · ${run.seconds} s in all</caption><thead><tr><th scope="col">Schema</th><th scope="col">Cells</th><th scope="col">Speed-up</th><th scope="col">Network calls</th><th scope="col">Network alone valid</th><th scope="col">Gated valid</th><th scope="col">Regularities: model vs gate alone</th><th scope="col">Held-out loss vs gate alone</th></tr></thead><tbody>${rows.join('')}${st.join('')}</tbody></table></div>`;
+  const st = (run.strangers || []).map((x) => x.error ? `<tr><th scope="row">${esc(x.name)}</th><td colspan="8" class="fail">${esc(x.error)}</td></tr>` : `<tr><th scope="row">stranger · ${esc(x.name)}${x.inferred ? ' (no schema)' : ''}</th><td>${x.L}</td><td colspan="2">${x.train.seconds} s · ${x.train.steps} steps</td><td>—</td><td class="${x.diffusion.valid === x.diffusion.n ? 'pass' : 'fail'}">${x.diffusion.valid}/${x.diffusion.n}</td><td>novel ${x.diffusion.novel}/${x.diffusion.n}</td><td class="${x.heldOut.model / x.heldOut.uniform <= 0.75 ? 'pass' : 'fail'}">×${f2(x.heldOut.model / x.heldOut.uniform)}</td><td>${(x.diffusion.n / Math.max(1e-9, x.diffusion.ms / 1000)).toFixed(1)}</td></tr>`);
+  return `<div class="tablewrap"><table><caption>Every preset over 3 sealed seeds, then the 3 stranger sets · ${esc(run.backend)} · ${run.seconds} s in all</caption><thead><tr><th scope="col">Schema</th><th scope="col">Cells</th><th scope="col">Speed-up</th><th scope="col">Network calls</th><th scope="col">Network alone valid</th><th scope="col">Gated valid</th><th scope="col">Regularities: model vs gate alone</th><th scope="col">Held-out loss vs gate alone</th><th scope="col">Structures a second (diffusion)</th></tr></thead><tbody>${rows.join('')}${st.join('')}</tbody></table></div>`;
 }
 // numbers inside the expanders, read from the record (never typed by hand)
 function binds(run) {
@@ -3094,6 +3150,21 @@ async function rerun() {
   finally { S.busy = false; $('rerun').disabled = false; }
 }
 
+// one unit of the sealed run, in a fresh page (scripts/headless.mjs units drives them in the protocol's order): the sealed
+// runPreset / runStranger, the device's pool emptied first, an error recorded against the unit, the result posted
+async function sealUnit(key) {
+  const be = await backend(), [kind, a, b] = key.split('_'), STR = ['invoice', 'recipe', 'sql'];
+  if (be && typeof be.trim === 'function') be.trim();
+  let r;
+  try {
+    if (kind === 'preset') r = await PROTOCOL.runPreset(be, a, Number(b), { keepModels: true });
+    else { const s = await getJSON(`data/stranger/${a}.json`); r = await PROTOCOL.runStranger(be, s, PROTOCOL.PROTOCOL.seeds[STR.indexOf(a) % PROTOCOL.PROTOCOL.seeds.length], {}); }
+  } catch (e) { r = kind === 'preset' ? { id: a, seed: Number(b), error: String(e && e.message || e) } : { name: a, error: String(e && e.message || e) }; }
+  if (r.model) { const p = PRESET.PRESETS[r.id]; await fetch(`/model/${r.id}`, { method: 'POST', body: JSON.stringify(BUNDLE.pack({ kind: p.kind, source: p.source, lang: p.lang || null, oracle: p.oracle || null }, r.model, { seed: r.seed, steps: r.train.steps, seconds: r.train.seconds }, { half: true })) }); delete r.model; }
+  await fetch(`/unit/${key}`, { method: 'POST', body: JSON.stringify({ ...r, backend: be && be.name }) });
+  return r.error ? `error: ${r.error}` : 'ok';
+}
+
 // ---- start --------------------------------------------------------------------------------------------------------------
 const ready = (async () => {
   const published = await getJSON('data/published.json');
@@ -3127,7 +3198,7 @@ const ready = (async () => {
   await backend(); $('raceOut').textContent = `Device: ${deviceName()}. Press Mint from noise.`;
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
-window.__build = { ready, S, render, rejudge, race, rerun, K: { GRAMMAR, SCHEMA, JUDGE, DENOISER, DIFFUSE, PRESET, BUNDLE, PROTOCOL, CLAIMS, NN, GPU } };
+window.__build = { ready, S, render, rejudge, race, rerun, sealUnit, K: { GRAMMAR, SCHEMA, JUDGE, DENOISER, DIFFUSE, PRESET, BUNDLE, PROTOCOL, CLAIMS, NN, GPU } };
 </script>
 </body>
 </html>

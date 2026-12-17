@@ -1,7 +1,7 @@
 {
  "witness": "v0.6",
- "total": 413,
- "killed": 406,
+ "total": 937,
+ "killed": 777,
  "clean": false,
  "files": {
   "src/bundle.mjs": {
@@ -24,14 +24,44 @@
   },
   "src/schema.mjs": {
    "total": 141,
-   "killed": 139,
-   "ignored": 0,
-   "clean": false
+   "killed": 140,
+   "ignored": 1,
+   "clean": true
   },
   "src/presets.mjs": {
    "total": 88,
    "killed": 85,
-   "ignored": 1,
+   "ignored": 3,
+   "clean": true
+  },
+  "src/denoiser.mjs": {
+   "total": 100,
+   "killed": 71,
+   "ignored": 0,
+   "clean": false
+  },
+  "src/diffuse.mjs": {
+   "total": 79,
+   "killed": 35,
+   "ignored": 0,
+   "clean": false
+  },
+  "src/grammar.mjs": {
+   "total": 320,
+   "killed": 247,
+   "ignored": 0,
+   "clean": false
+  },
+  "src/protocol.mjs": {
+   "total": 25,
+   "killed": 17,
+   "ignored": 0,
+   "clean": false
+  },
+  "genome/cell.mjs": {
+   "total": 0,
+   "killed": 0,
+   "ignored": 0,
    "clean": false
   }
  },
