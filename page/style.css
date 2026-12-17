@@ -41,5 +41,5 @@ td.pass{color:var(--cyan)}td.fail{color:var(--red)}
 details.honest h4{font-family:var(--display);font-weight:500;font-size:18px;color:var(--ink);margin:18px 0 6px}
 details.honest ul,details.honest ol{margin:0 0 10px;padding-left:20px}
 details.honest li{margin:4px 0}
-@media(max-width:980px){.herogrid{grid-template-columns:1fr;gap:28px}.hero{align-items:flex-start}}
-@media(max-width:600px){.lanes{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(28px,1fr))}}
+@media(max-width:980px){.herogrid{grid-template-columns:minmax(0,1fr);gap:28px}.hero{align-items:flex-start}}
+@media(max-width:600px){.lanes{grid-template-columns:minmax(0,1fr)}.racebar select{max-width:100%}.cta .btn{white-space:normal}.grid{grid-template-columns:repeat(auto-fill,minmax(28px,1fr))}}
