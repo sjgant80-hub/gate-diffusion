@@ -1,0 +1,70 @@
+{
+ "model": "a local model via Ollama on the builder's machine",
+ "at": "2026-12-17T22:29:07.461Z",
+ "words": 5576,
+ "controls": 25,
+ "results": [
+  {
+   "persona": "CEO",
+   "points": [
+    "What is the current pricing model for using the service?",
+    "How does the system ensure data privacy and security?",
+    "What are the technical requirements for running the offline minter?",
+    "Can you provide more details on the training process and how it adapts to different schemas?",
+    "What is the expected accuracy and variability of the minted structures compared to real-world data?",
+    "How does the system handle edge cases and complex schemas?"
+   ]
+  },
+  {
+   "persona": "CFO",
+   "points": [
+    "What is the current cost to run the model on our hardware?",
+    "What is the exact cost per token for our current volume?",
+    "Are there any additional costs if we use the offline minter on a server?",
+    "How does the model handle large schemas and a high number of cells?",
+    "What is the impact on performance if we use a less powerful GPU?"
+   ]
+  },
+  {
+   "persona": "COO",
+   "points": [
+    "What are the exact steps to train a custom schema?",
+    "How does the system handle large schemas?",
+    "Are there any limitations on the complexity of the structures that can be generated?",
+    "What happens if the training data is not representative of the real-world use cases?",
+    "Can the system generate structures that are not just valid but also innovative and unique?",
+    "How does the system ensure the generated structures are not just valid but also semantically meaningful?"
+   ]
+  },
+  {
+   "persona": "CTO/CISO",
+   "points": [
+    "What specific security measures are in place to prevent code injection or other attacks?",
+    "Are there any logs generated during the minting process, even if they are not sent to a server?",
+    "How does the system ensure the integrity of the model bundle and offline minter files?",
+    "What are the exact steps to securely self-host the offline minter?",
+    "Are there any known vulnerabilities in the current implementation that have been addressed in the mutation-gated tests?"
+   ]
+  },
+  {
+   "persona": "Team lead",
+   "points": [
+    "What is the exact process for training the model on our own data?",
+    "How do we ensure the generated data meets our specific schema requirements?",
+    "What are the potential limitations or edge cases when using the model?",
+    "Are there any known issues or bugs with the current implementation?",
+    "How does the model handle complex nested structures in our data?",
+    "What is the expected performance impact on our local machine when running the model?"
+   ]
+  },
+  {
+   "persona": "Developer",
+   "points": [
+    "What is the exact process for training the model on a custom schema and examples?",
+    "How does the model handle edge cases or complex schemas?",
+    "What is the impact of the model's performance on different types of schemas (e.g., simple vs. complex)?",
+    "Can you provide more details on the mutation gating and how it ensures the integrity of the code?"
+   ]
+  }
+ ]
+}
