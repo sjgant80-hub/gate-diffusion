@@ -1,0 +1,98 @@
+    <details class="honest reveal" id="about"><summary>What it is, in plain words</summary><div class="in">
+      <p><b>Gate Diffusion makes new, valid structured data: JSON configs, code that follows a template, Konomi dot-cube messages.</b> You give it the rules (a schema) and some examples. It learns what your examples look like and writes new ones.</p>
+      <p>A chatbot writes one word after another, left to right, and can break the format halfway. Gate Diffusion starts from a grid of noise and settles every cell at once, in 8 rounds. A gate built from your schema checks every round, so the finished structure is valid every time.</p>
+      <p>It runs in your browser, on your own graphics chip (WebGPU) when there is one. Nothing you paste or load leaves the tab. When you are done you take the trained generator home as one file.</p>
+    </div></details>
+
+    <details class="honest reveal" id="start"><summary>Start here: four steps</summary><div class="in">
+      <ol>
+        <li><b>Watch the race.</b> At the top, pick a schema and press <b>Mint from noise</b>. Left: the gate diffusion grid settles in 8 network calls. Right: the same network writes one cell at a time.</li>
+        <li><b>Bring your own.</b> In <a href="#yours">Train a generator on your own data</a>, paste a JSON Schema (or none), a code template, or a dot-cube vocabulary, and at least 20 examples. Or press <b>Load files</b>. Press <b>Check</b>: it builds the gate and reads your examples into it.</li>
+        <li><b>Train.</b> Choose the seconds (60 is the sealed budget) and press <b>Train</b>. The loss curve draws live. Then press <b>Mint from your model</b>: every result is shown with the independent judge's verdict and whether it is new.</li>
+        <li><b>Take it home.</b> <b>Download minted</b> gives you the structures. <b>Download model bundle</b> gives you the generator. <b>Download offline minter</b> gives you this page with your model inside: open it anywhere, with no network.</li>
+      </ol>
+      <p>Templates use holes: <code>{{ident:3-10}}</code> a name, <code>{{idents:1-3}}</code> a list of names, <code>{{int:0-99}}</code> a whole number, <code>{{one:a|b|c}}</code> a choice, <code>{{text:1-12}}</code> lowercase words. Put <code>---</code> on its own line between multi-line examples.</p>
+    </div></details>
+
+    <details class="honest reveal" id="how"><summary>How it works, step by step, traced from the sealed run</summary><div class="in">
+      <div class="diagram"><svg viewBox="0 0 680 230" role="img" aria-label="Schema to gate to grid: the network gives odds for every cell at once, the gate draws one whole valid grid from them, the surest cells are kept and the rest re-masked, eight times.">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#49e8c8"/></marker></defs>
+        <g font-family="JetBrains Mono, monospace" font-size="11.5" fill="#e9f2f6">
+          <rect x="8" y="20" width="120" height="54" rx="10" fill="#081320" stroke="#1f6a60"/><text x="68" y="43" text-anchor="middle">your schema</text><text x="68" y="60" text-anchor="middle" fill="#aebecb">+ examples</text>
+          <rect x="170" y="20" width="130" height="54" rx="10" fill="#081320" stroke="#49e8c8"/><text x="235" y="43" text-anchor="middle">THE GATE</text><text x="235" y="60" text-anchor="middle" fill="#aebecb">token automaton</text>
+          <rect x="342" y="20" width="150" height="54" rx="10" fill="#081320" stroke="#1f6a60"/><text x="417" y="43" text-anchor="middle">grid of noise</text><text x="417" y="60" text-anchor="middle" fill="#aebecb">every cell masked</text>
+          <rect x="530" y="20" width="142" height="54" rx="10" fill="#081320" stroke="#1f6a60"/><text x="601" y="43" text-anchor="middle">valid structure</text><text x="601" y="60" text-anchor="middle" fill="#aebecb">judged again</text>
+          <path d="M128,47H166" stroke="#49e8c8" marker-end="url(#ah)"/><path d="M300,47H338" stroke="#49e8c8" marker-end="url(#ah)"/>
+          <rect x="250" y="112" width="400" height="96" rx="12" fill="#040b13" stroke="#ffcf6a" stroke-dasharray="4 4"/>
+          <text x="262" y="134" fill="#ffcf6a">× 8 steps</text>
+          <text x="262" y="156">1 network reads the whole grid → odds for EVERY cell</text>
+          <text x="262" y="176">2 gate draws one whole VALID grid from those odds</text>
+          <text x="262" y="196">3 keep its surest cells · re-mask the rest (red: forbidden)</text>
+          <path d="M417,74V108" stroke="#49e8c8" marker-end="url(#ah)"/><path d="M650,160H672V78" stroke="#49e8c8" fill="none" marker-end="url(#ah)"/>
+          <text x="20" y="150" fill="#aebecb">step 8 keeps every</text><text x="20" y="168" fill="#aebecb">cell of the last draw:</text><text x="20" y="186" fill="#aebecb">a valid whole, by</text><text x="20" y="204" fill="#aebecb">construction</text>
+        </g></svg></div>
+      <h4>1 · The schema becomes a gate</h4>
+      <p>Your JSON Schema, template or vocabulary is written as a small grammar, then compiled into a token automaton: states and the tokens allowed between them. Every structure the schema allows is a path through it, padded to a fixed number of cells.</p>
+      <h4>2 · The gate answers one question, exactly</h4>
+      <p>Given the cells settled so far, which tokens can still sit in each open cell so that some valid whole exists? A forward pass and a backward pass over (cell × state) answer it for every cell at once. No guessing, no sampling of broken outputs.</p>
+      <h4>3 · The network gives odds, the gate draws a valid whole</h4>
+      <p>The network reads the whole grid in one pass and gives odds for every token in every open cell. The gate then draws ONE whole grid from those odds, among valid grids only (forward filtering, backward sampling over its lattice). A token the network favoured that the gate forbids shows red in the race.</p>
+      <h4>4 · Keep the surest, re-mask the rest, eight times</h4>
+      <p>Of the drawn grid, the surest cells are kept and the rest go back to noise for the next step. A cosine schedule keeps few early and many late; a cell with one possible token is always kept, free. Any part of a valid grid can still be completed, so no step can paint the grid into a corner. Step 8 keeps everything, and the finished text goes to an independent judge that shares no code with the gate.</p>
+      <h4>One real grid, as the sealed run minted it</h4>
+      <div class="trace" id="trace">Sealing now.</div>
+    </div></details>
+
+    <details class="honest reveal" id="blueprint"><summary>The blueprint: how it is built, organ by organ</summary><div class="in">
+      <p>Powered by the Konomi architecture, created by Thomas Frumkin. DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</p>
+      <div class="tablewrap"><table><thead><tr><th scope="col">Organ</th><th scope="col">What it does</th><th scope="col">File</th></tr></thead><tbody>
+        <tr><th scope="row">The gate</th><td>Grammar → deterministic token automaton, edges grouped by state pair; allowed tokens per cell, a whole valid grid drawn from per-cell odds, Viterbi for the single best, a one-step-per-cell form for left to right</td><td><code>src/grammar.mjs</code></td></tr>
+        <tr><th scope="row">Schema reader</th><td>JSON Schema (and a schema read off your examples), code templates, Konomi dot-cube vocabularies → the grammar</td><td><code>src/schema.mjs</code></td></tr>
+        <tr><th scope="row">The judge</th><td>The independent verifier: schema walker, template matcher plus the JavaScript parser, dot-cube reader, femto-cube's config validator. The maker is never the verifier (Gary W. Floyd's DSI rule).</td><td><code>src/judge.mjs</code>, <code>vendor/femto/validate.mjs</code></td></tr>
+        <tr><th scope="row">The denoiser</th><td>Token + position embeddings, one global reading of the grid, a local window per cell, a self-attention head (any cell reads any other), a residual layer, logits for every cell at once</td><td><code>src/denoiser.mjs</code></td></tr>
+        <tr><th scope="row">Engine</th><td>Hand-written backprop, AdamW, every matrix product through one gemm: platonic-stitch's gated kernels, vendored byte for byte, with its WebGPU gemm forked to 16×16 workgroup tiles and checked against the CPU on load</td><td><code>vendor/stitch/nn.mjs</code>, <code>page/gpu.mjs</code></td></tr>
+        <tr><th scope="row">Diffusion</th><td>Gate-scored training; the 8-step sampler; the left-to-right and network-alone baselines; held-out loss</td><td><code>src/diffuse.mjs</code></td></tr>
+        <tr><th scope="row">Bundle</th><td>Schema + network in one file, fingerprinted; the offline minter is this page with it inside</td><td><code>src/bundle.mjs</code></td></tr>
+        <tr><th scope="row">The sealed protocol</th><td>Presets, seeds, budgets and stranger sets, fixed before the run; the page can run it again</td><td><code>src/protocol.mjs</code>, <code>src/presets.mjs</code></td></tr>
+        <tr><th scope="row">Claims</th><td>D1–D4, each a verdict worked out from the record</td><td><code>src/claims.mjs</code>, <code>CLAIMS.md</code></td></tr>
+      </tbody></table></div>
+      <p>Every kernel above is inlined into this page byte for byte and held by a mutation gate (witness): planted bugs must be caught by the tests, file by file, with the counts in <a href="data/gates.json">data/gates.json</a>. The Konomi dot-cube follows Thomas Frumkin's dot protocol: a cell is 2×3 dots over six rings (ground, signal, gate, heart, voice, mirror), a cluster is six cells, a block is six clusters.</p>
+    </div></details>
+
+    <details class="honest reveal" id="adopt"><summary>Adoption: what it does for your business, and how to roll it out</summary><div class="in">
+      <p><b>Where it pays.</b> Anywhere a team produces structured data at volume and a broken record costs time: configuration for many services, test fixtures, synthetic records for QA, code scaffolds, API payloads, agent-to-agent messages. Every output parses and passes your schema, so nothing downstream breaks on format.</p>
+      <p><b>Roll-out in four moves.</b> (1) Take one schema a team already owns and 200–500 real examples. (2) Train here for 60 seconds and mint 100; have the owner read them. (3) Export the bundle; check it into the repository beside the schema it was trained on. (4) Mint offline in CI or on a laptop whenever fixtures or configs are needed.</p>
+      <p><b>What changes for the team.</b> Writing fixtures and config variants by hand stops. Calls to a hosted model for structured output stop: the generator is yours, on your hardware, and makes every structure in 8 network calls.</p>
+    </div></details>
+
+    <details class="honest reveal" id="brochure"><summary>The brochure: for the board, CEO, CFO, COO, CTO/CISO and the teams</summary><div class="in">
+      <p><b>The board.</b> Structured data generation moves from a metered external service to an asset the company owns: a schema, a small network and a receipt. Every output is valid by construction, checked a second time by an independent judge.</p>
+      <p><b>CEO.</b> Teams ship configs, fixtures and payloads without waiting on hand-written examples or a vendor. The generator is trained on your own examples in a minute and kept as one file.</p>
+      <p><b>CFO.</b> No per-token bill: training and minting run on machines you already own. The calculator below uses your own volume and your own current price; the cells per structure come from your schema.</p>
+      <div class="calc"><label>Structures a month<input id="cVol" type="number" min="0" value="100000"></label><label>Tokens a structure<input id="cTok" type="number" min="1" value="60"></label><label>Your price per 1M output tokens<input id="cPrice" type="number" min="0" step="0.01" placeholder="your rate"></label><button id="calc" class="btn ghost" type="button">Work it out</button></div>
+      <p class="out" id="calcOut">Enter what you pay today for a million output tokens.</p>
+      <p><b>COO.</b> Valid every time means no retry loops and no format repair step. A config generator for a new service is one schema and a few hundred examples away.</p>
+      <p><b>CTO / CISO.</b> Nothing leaves the browser tab: no upload, no telemetry, no API key. The engine is a single HTML file plus pinned kernels, open source (MIT), mutation-gated, with a hash seal over everything that can change a result. Data protection: your examples are processed locally, so no third-party processor is involved.</p>
+      <p><b>The teams.</b> Paste, check, train, mint, export. A template language anyone can read. Every result shows its verdict and whether it copies an example.</p>
+      <h4>Deployment, support and ownership</h4>
+      <p>Zero-install: open the link. Self-host: copy <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code>, <code>icon.svg</code>, <code>vendor/fonts</code> and <code>data/</code> to any static host. Air-gapped: use the offline minter file. Supplied by AI Native Solutions; built by Kar; the source and every record are public on GitHub, and a bundle you export is yours outright.</p>
+      <h4>Risks, answered straight</h4>
+      <p><b>"Will it produce invalid output?"</b> No: the gate makes every structure valid, and the sealed run judged <span data-bind="minted">every</span> gated structures independently with <span data-bind="failures">0</span> failures. <b>"Does it just copy our data?"</b> The sealed run measured <span data-bind="novelty">its novelty</span> of minted structures as new. <b>"Is it faster?"</b> Pooled over the sealed run, <span data-bind="speedup">the measured factor</span> against the same network writing left to right.</p>
+    </div></details>
+
+    <details class="honest reveal" id="paper"><summary>White paper: gate-constrained discrete diffusion</summary><div class="in">
+      <p><b>Problem.</b> Generating structured data with a language model token by token costs one network call per token and leaves validity to chance or to a repair loop. Grammar-constrained decoding (Geng et al., EMNLP 2023) restores validity but keeps the left-to-right cost.</p>
+      <p><b>Method.</b> We combine masked ("absorbing-state") discrete diffusion (Austin et al., NeurIPS 2021; Sahoo et al., MDLM, NeurIPS 2024), confidence-ordered parallel decoding (Chang et al., MaskGIT, CVPR 2022) and remasking (Wang et al., ReMDM, 2025) with an exact gate. A schema S is compiled into an epsilon-free acyclic automaton A over tokens; structures are paths of length at most L, padded to L cells.</p>
+      <p><b>The gate.</b> For a partial grid c (some cells fixed), forward sets F<sub>i</sub> and backward sets B<sub>i</sub> over the states of A give, for every open cell i, the exact set of tokens t such that a valid completion exists with t at i. Alive(c) needs only the forward half. Viterbi over the same lattice returns the highest-scoring valid completion under per-cell log-probabilities.</p>
+      <p><b>Training.</b> For each example x, a rate r is drawn uniformly, each cell is masked with probability r, and the network is scored by cross-entropy over the gate-allowed tokens of each masked cell only. Capacity goes to the data's regularities, never to syntax the gate already guarantees.</p>
+      <p><b>Sampling.</b> From a fully masked grid, each of K = 8 steps runs the network once to get per-cell distributions q<sub>i</sub>, then draws one whole grid x ~ ∏ q<sub>i</sub>(x<sub>i</sub>) restricted to paths of A (forward filtering, backward sampling; A is determinised, so each grid is exactly one path). The most confident open cells of x are committed on a cosine schedule, forced cells always; the rest are re-masked. Every committed set is a subset of a valid grid, so the grid stays completable, and step K commits all of x. Every output is a path of A, so every output satisfies S.</p>
+      <p><b>Baselines.</b> Left to right: the same network and gate, one cell per network call, in the gate's fastest left-to-right form (one automaton step per cell), with forced cells free. Network alone: the same sampler with the gate off. Gate alone: the sampler with no network, uniform over valid grids. Speed is wall-clock on the same device, each mode run three times interleaved and its median kept.</p>
+      <p><b>Evaluation.</b> Claims D1–D4 were registered and sealed before the run: validity under an independent judge, wall-clock speed-up, generalisation (novelty and learned regularities beyond the schema), and a stranger's schema inside a 60-second budget. The full record is <a href="data/run.json">data/run.json</a>; the bars are in <a href="CLAIMS.md">CLAIMS.md</a>; the seal is <a href="SEAL.json">SEAL.json</a>.</p>
+    </div></details>
+
+    <details class="honest reveal" id="limits"><summary>Limits, stated plainly</summary><div class="in">
+      <p><b>The grammar is bounded.</b> Strings, lists and numbers have maximum sizes (16 characters and 4 items when the schema sets none), a whole runs to at most 256 cells, and a number range above 20,000 values is refused with a message saying how to narrow it.</p>
+      <p><b>JSON Schema is the common subset.</b> type, properties, required, enum, const, anyOf, minimum, maximum, multipleOf (powers of ten), minLength, maxLength, items, minItems, maxItems, and patterns built from character classes with counts. oneOf, allOf, $ref, uniqueItems and patternProperties are refused by name, never silently ignored.</p>
+      <p><b>The network is small</b> (a 24-wide embedding, a 192-wide global reading, 128-wide cells, one 32-wide attention head) so it trains in a minute in a browser. It learns the regularities a few hundred examples carry; the per-preset table shows where it beat the gate alone and where it fell short.</p>
+      <p><b>Speed depends on length.</b> Diffusion always uses 8 network calls; left to right uses one per open cell. On short structures the gap is smaller, and the per-preset table shows each factor, including any below 4×.</p>
+    </div></details>

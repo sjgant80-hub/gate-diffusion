@@ -1,0 +1,323 @@
+{
+  "genome": "1",
+  "name": "gate-diffusion",
+  "kind": "repo",
+  "purpose": "Bring a JSON Schema, a code template or a Konomi dot-cube vocabulary and examples; a small network trains in the browser and mints new structures that are valid by construction, 8 parallel steps from noise. Claims registered before the run; the page re-derives every number.",
+  "lane": {
+    "id": "gate-diffusion-claims",
+    "accepts": "a recorded sealed run: the presets minted on each seed and the stranger sets, each with its judged counts and timings",
+    "refuses": "anything that is not a run"
+  },
+  "interface": {
+    "in": "{\"presets\":[{\"id\":\"service\",\"seed\":101,\"L\":40,\"heldOut\":{\"model\":1,\"uniform\":2,\"cells\":10},\"diffusion\":{\"ms\":100,\"forwards\":8,\"n\":32,\"valid\":32,\"novel\":31,\"rule\":0.9},\"autoregressive\":{\"ms\":500,\"forwards\":40,\"n\":32,\"valid\":32,\"rule\":0.8},\"gateOnly\":{\"n\":32,\"valid\":32,\"rule\":0.2},\"networkOnly\":{\"n\":32,\"valid\":3}}],\"strangers\":[{\"name\":\"a\",\"L\":30,\"train\":{\"seconds\":60,\"steps\":200},\"heldOut\":{\"model\":1,\"uniform\":2},\"diffusion\":{\"ms\":50,\"n\":32,\"valid\":32,\"novel\":30}},{\"name\":\"b\",\"L\":30,\"train\":{\"seconds\":60,\"steps\":200},\"heldOut\":{\"model\":1,\"uniform\":2},\"diffusion\":{\"ms\":50,\"n\":32,\"valid\":32,\"novel\":30}},{\"name\":\"c\",\"L\":30,\"train\":{\"seconds\":60,\"steps\":200},\"heldOut\":{\"model\":1,\"uniform\":2},\"diffusion\":{\"ms\":50,\"n\":32,\"valid\":32,\"novel\":30}}]}",
+    "out": "verified when D1-D4 all pass on the run; unverified when any fails; refused when what is given is not a run"
+  },
+  "judge": {
+    "what": "a run is verified only when every pre-registered claim (D1-D4) passes on it",
+    "run": "node genome/judge.mjs",
+    "cases": {
+      "good": {
+        "presets": [
+          {
+            "id": "service",
+            "seed": 101,
+            "L": 40,
+            "heldOut": {
+              "model": 1,
+              "uniform": 2,
+              "cells": 10
+            },
+            "diffusion": {
+              "ms": 100,
+              "forwards": 8,
+              "n": 32,
+              "valid": 32,
+              "novel": 31,
+              "rule": 0.9
+            },
+            "autoregressive": {
+              "ms": 500,
+              "forwards": 40,
+              "n": 32,
+              "valid": 32,
+              "rule": 0.8
+            },
+            "gateOnly": {
+              "n": 32,
+              "valid": 32,
+              "rule": 0.2
+            },
+            "networkOnly": {
+              "n": 32,
+              "valid": 3
+            }
+          }
+        ],
+        "strangers": [
+          {
+            "name": "a",
+            "L": 30,
+            "train": {
+              "seconds": 60,
+              "steps": 200
+            },
+            "heldOut": {
+              "model": 1,
+              "uniform": 2
+            },
+            "diffusion": {
+              "ms": 50,
+              "n": 32,
+              "valid": 32,
+              "novel": 30
+            }
+          },
+          {
+            "name": "b",
+            "L": 30,
+            "train": {
+              "seconds": 60,
+              "steps": 200
+            },
+            "heldOut": {
+              "model": 1,
+              "uniform": 2
+            },
+            "diffusion": {
+              "ms": 50,
+              "n": 32,
+              "valid": 32,
+              "novel": 30
+            }
+          },
+          {
+            "name": "c",
+            "L": 30,
+            "train": {
+              "seconds": 60,
+              "steps": 200
+            },
+            "heldOut": {
+              "model": 1,
+              "uniform": 2
+            },
+            "diffusion": {
+              "ms": 50,
+              "n": 32,
+              "valid": 32,
+              "novel": 30
+            }
+          }
+        ]
+      },
+      "bad": {
+        "presets": [
+          {
+            "id": "service",
+            "seed": 101,
+            "L": 40,
+            "heldOut": {
+              "model": 1,
+              "uniform": 2,
+              "cells": 10
+            },
+            "diffusion": {
+              "ms": 100,
+              "forwards": 8,
+              "n": 32,
+              "valid": 31,
+              "novel": 31,
+              "rule": 0.9
+            },
+            "autoregressive": {
+              "ms": 500,
+              "forwards": 40,
+              "n": 32,
+              "valid": 32,
+              "rule": 0.8
+            },
+            "gateOnly": {
+              "n": 32,
+              "valid": 32,
+              "rule": 0.2
+            },
+            "networkOnly": {
+              "n": 32,
+              "valid": 3
+            }
+          }
+        ],
+        "strangers": [
+          {
+            "name": "a",
+            "L": 30,
+            "train": {
+              "seconds": 60,
+              "steps": 200
+            },
+            "heldOut": {
+              "model": 1,
+              "uniform": 2
+            },
+            "diffusion": {
+              "ms": 50,
+              "n": 32,
+              "valid": 32,
+              "novel": 30
+            }
+          },
+          {
+            "name": "b",
+            "L": 30,
+            "train": {
+              "seconds": 60,
+              "steps": 200
+            },
+            "heldOut": {
+              "model": 1,
+              "uniform": 2
+            },
+            "diffusion": {
+              "ms": 50,
+              "n": 32,
+              "valid": 32,
+              "novel": 30
+            }
+          },
+          {
+            "name": "c",
+            "L": 30,
+            "train": {
+              "seconds": 60,
+              "steps": 200
+            },
+            "heldOut": {
+              "model": 1,
+              "uniform": 2
+            },
+            "diffusion": {
+              "ms": 50,
+              "n": 32,
+              "valid": 32,
+              "novel": 30
+            }
+          }
+        ]
+      }
+    }
+  },
+  "boundary": {
+    "run": "node genome/lane.mjs",
+    "inLane": {
+      "presets": [
+        {
+          "id": "service",
+          "seed": 101,
+          "L": 40,
+          "heldOut": {
+            "model": 1,
+            "uniform": 2,
+            "cells": 10
+          },
+          "diffusion": {
+            "ms": 100,
+            "forwards": 8,
+            "n": 32,
+            "valid": 32,
+            "novel": 31,
+            "rule": 0.9
+          },
+          "autoregressive": {
+            "ms": 500,
+            "forwards": 40,
+            "n": 32,
+            "valid": 32,
+            "rule": 0.8
+          },
+          "gateOnly": {
+            "n": 32,
+            "valid": 32,
+            "rule": 0.2
+          },
+          "networkOnly": {
+            "n": 32,
+            "valid": 3
+          }
+        }
+      ],
+      "strangers": [
+        {
+          "name": "a",
+          "L": 30,
+          "train": {
+            "seconds": 60,
+            "steps": 200
+          },
+          "heldOut": {
+            "model": 1,
+            "uniform": 2
+          },
+          "diffusion": {
+            "ms": 50,
+            "n": 32,
+            "valid": 32,
+            "novel": 30
+          }
+        },
+        {
+          "name": "b",
+          "L": 30,
+          "train": {
+            "seconds": 60,
+            "steps": 200
+          },
+          "heldOut": {
+            "model": 1,
+            "uniform": 2
+          },
+          "diffusion": {
+            "ms": 50,
+            "n": 32,
+            "valid": 32,
+            "novel": 30
+          }
+        },
+        {
+          "name": "c",
+          "L": 30,
+          "train": {
+            "seconds": 60,
+            "steps": 200
+          },
+          "heldOut": {
+            "model": 1,
+            "uniform": 2
+          },
+          "diffusion": {
+            "ms": 50,
+            "n": 32,
+            "valid": 32,
+            "novel": 30
+          }
+        }
+      ]
+    },
+    "outOfLane": {
+      "topping": "cheese"
+    },
+    "escalate": "kar"
+  },
+  "health": {
+    "run": "node genome/health.mjs"
+  },
+  "tombstone": {
+    "apply": "node genome/tombstone.mjs apply",
+    "restore": "node genome/tombstone.mjs restore"
+  },
+  "provenance": {
+    "repo": "sjgant80-hub/gate-diffusion",
+    "by": "Kar, for Simon Gant",
+    "born": "2026-12-17",
+    "grownFrom": "sjgant80-hub/house-standard"
+  }
+}

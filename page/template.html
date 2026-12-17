@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gate Diffusion — valid structure from noise, in 8 parallel steps</title>
+<meta name="description" content="Bring your JSON Schema, code template or Konomi dot-cube vocabulary and your examples. Gate Diffusion trains in your browser on WebGPU and mints new structures that are always valid, 8 parallel steps from noise. Export it and mint offline.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/*HOUSE_CSS*/
+/*PAGE_CSS*/
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap herogrid">
+    <div class="herotext">
+      <p class="eyebrow">AI Native Solutions · Gate Diffusion</p>
+      <h1>Valid structure from <em>noise.</em></h1>
+      <p class="sub">Your schema becomes a gate. A small network trained on your examples fills every cell of the grid at once, in 8 parallel steps, and the gate makes every result valid. All on your machine.</p>
+      <div class="cta"><a class="btn primary" href="#yours">Train it on your schema →</a><a class="btn ghost" href="#result">The sealed numbers</a></div>
+    </div>
+    <div class="glass race" id="race">
+      <div class="row racebar">
+        <label>Schema<select id="preset" aria-label="Which schema to mint">
+          <option value="package">package.json manifest</option>
+          <option value="service">Service deployment config</option>
+          <option value="code">JavaScript function</option>
+          <option value="dotcube">Konomi dot-cube block</option>
+        </select></label>
+        <button id="mint" class="btn primary" type="button">Mint from noise</button>
+        <label class="slow"><input id="slowmo" type="checkbox" checked> playback</label>
+      </div>
+      <div class="lanes">
+        <div class="lane"><div class="lanehead"><b>Gate diffusion</b><span id="dHead">8 parallel steps</span></div><div class="grid" id="dGrid" aria-label="The diffusion grid"></div><div class="lanefoot" id="dFoot">Press Mint.</div></div>
+        <div class="lane"><div class="lanehead"><b>Left to right</b><span id="aHead">one cell at a time</span></div><div class="grid" id="aGrid" aria-label="The left-to-right grid"></div><div class="lanefoot" id="aFoot">Same network, same gate.</div></div>
+      </div>
+      <pre class="minted" id="dOut" aria-live="polite"></pre>
+      <p class="out" id="raceOut">Device: checking.</p>
+    </div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
+</header>
+
+<section class="pad" id="yours">
+  <div class="wrap">
+    <p class="kline reveal">Your schema · your examples · your machine</p>
+    <h2 class="claim reveal">Train a generator on <b>your own data.</b></h2>
+    <div class="glass reveal" id="trainer">
+      <div class="row">
+        <label>What you bring<select id="kind"><option value="json">JSON (schema optional)</option><option value="template">Code template</option><option value="dotcube">Konomi dot-cube vocabulary</option></select></label>
+        <label>Start from<select id="sample"><option value="">your own (paste or load)</option><option value="package">package.json set</option><option value="service">service config set</option><option value="code">JavaScript function set</option><option value="dotcube">dot-cube block set</option><option value="invoice">invoice lines (own schema)</option><option value="recipe">recipe cards (no schema)</option><option value="sql">SQL query template</option></select></label>
+        <label>Load files<input id="files" type="file" multiple accept=".json,.jsonl,.txt,.md,.sql,.js"></label>
+      </div>
+      <div class="two tin">
+        <label>Schema, template or vocabulary<textarea id="src" spellcheck="false" aria-label="Your schema, template or vocabulary"></textarea></label>
+        <label>Examples<textarea id="ex" spellcheck="false" aria-label="Your examples"></textarea></label>
+      </div>
+      <div class="row">
+        <button id="check" class="btn ghost" type="button">Check</button>
+        <label>Training seconds<input id="secs" type="number" min="5" max="600" value="60"></label>
+        <button id="train" class="btn primary" type="button">Train</button>
+        <button id="stop" class="btn ghost" type="button" disabled>Stop</button>
+      </div>
+      <p class="out" id="checkOut" aria-live="polite">Pick a set above, or paste your own. JSON needs no schema: it is read off your examples.</p>
+      <canvas class="spark" id="curve" width="520" height="64" aria-label="Training loss, live"></canvas>
+      <p class="out" id="trainOut" aria-live="polite"></p>
+      <div class="row">
+        <label>How many<input id="howmany" type="number" min="1" max="256" value="16"></label>
+        <button id="mintMine" class="btn primary" type="button" disabled>Mint from your model</button>
+        <button id="race2" class="btn ghost" type="button" disabled>Race it above</button>
+      </div>
+      <div class="mintlist" id="mineOut" aria-live="polite"></div>
+      <div class="row">
+        <button id="dlMinted" class="btn ghost" type="button" disabled>Download minted (.jsonl)</button>
+        <button id="dlBundle" class="btn ghost" type="button" disabled>Download model bundle</button>
+        <button id="dlMinter" class="btn ghost" type="button" disabled>Download offline minter (.html)</button>
+        <label>Load a bundle<input id="bundleIn" type="file" accept=".json"></label>
+      </div>
+      <p class="out" id="exportOut" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The sealed run</p>
+    <h2 class="claim reveal">One sealed run. <b>Every number re-derived here.</b></h2>
+    <div class="stats" id="receipts">Sealing now.</div>
+  </div>
+</section>
+
+<section class="pad" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The claims, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
+    <div class="stack reveal" id="claimStack">Sealing now.</div>
+    <div class="tablewrap reveal" id="perPreset">Sealing now.</div>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
+    <p class="sub2 reveal">Your browser rules on every claim with the same gated code, or runs the whole sealed protocol again on your own device.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button><button id="rerun" class="btn ghost" type="button">Run the whole protocol here</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press a button.</p></div>
+    <!--EXPANDERS-->
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">Gate Diffusion</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a> · <a href="https://github.com/sjgant80-hub/gate-diffusion">source</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.<br>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</div></div>
+    <div class="taglist"><span>›</span> Valid by construction.<br><span>›</span> Trained and run on your own device.</div>
+  </div>
+</footer>
+<script type="module">
+/*KERNELS*/
+
+/*APP*/
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Gate Diffusion",
+  "short_name": "Gate Diffusion",
+  "description": "Train a generator on your own schema and examples in your browser, and mint valid structures from noise in 8 parallel steps, offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#02070c",
+  "theme_color": "#02070c",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

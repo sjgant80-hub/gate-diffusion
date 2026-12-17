@@ -1,0 +1,34 @@
+{
+ "witness": "v0.6",
+ "total": 201,
+ "killed": 173,
+ "clean": false,
+ "files": {
+  "src/bundle.mjs": {
+   "total": 48,
+   "killed": 36,
+   "ignored": 0,
+   "clean": false
+  },
+  "src/judge.mjs": {
+   "total": 106,
+   "killed": 99,
+   "ignored": 0,
+   "clean": false
+  },
+  "src/claims.mjs": {
+   "total": 47,
+   "killed": 38,
+   "ignored": 0,
+   "clean": false
+  }
+ },
+ "nothingToMutate": {
+  "genome/io.mjs, judge.mjs, lane.mjs, health.mjs, tombstone.mjs": "the estate genome's hook template, byte for byte; gated in estate-genome",
+  "vendor/house/**": "the house kit and its ship gate, byte for byte; gated in house-standard",
+  "vendor/stitch/nn.mjs, kernel.mjs": "platonic-stitch's training engine, byte for byte (pinned by SHA-256 in test/vendor.test.mjs); mutation-gated CLEAN in platonic-stitch (nn 43/43, kernel 146/146)",
+  "vendor/femto/validate.mjs": "femto-cube's exact config validator, byte for byte (pinned by SHA-256 in test/vendor.test.mjs); mutation-gated CLEAN in femto-cube (19/19)",
+  "page/gpu.mjs": "the WebGPU gemm: it runs only where a browser has WebGPU, so no Node test can execute it; it refuses to start unless it matches the CPU product in all four transpose modes on load",
+  "vendor/light/**": "LIGHT (pinned by SHA-256 in vendor/light/SOURCE.json, held by test/light.test.mjs) and its store shim, byte for byte; the shim is mutation-gated in house-standard, the codec in konomi-tongue"
+ }
+}

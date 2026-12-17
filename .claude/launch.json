@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "gate-diffusion", "runtimeExecutable": "node", "runtimeArgs": ["scripts/record-serve.mjs", "8818"], "port": 8818 } ] }

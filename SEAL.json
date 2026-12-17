@@ -1,0 +1,23 @@
+{
+ "v": "gate-diffusion-seal/1",
+ "note": "every file that can change a result, frozen before the sealed run",
+ "files": {
+  "src/bundle.mjs": "333e638424c7332d3d2f4fe51dcd982e437b464a615bbe8925758d5332b5a482",
+  "src/claims.mjs": "9ad162634d612b6ee423b9d876f09d4c06158ea0419c03405d93d409a33b4746",
+  "src/denoiser.mjs": "49afcae5f9c6cb79fa2038755c0b3875be4eb111770f13e015206fb04f24857a",
+  "src/diffuse.mjs": "87a2a9345a72ff6fa54564f359a539c89ec08ed003bbddb40998596b4e36d435",
+  "src/grammar.mjs": "2161377253d8cac71cfae07cc67b72a02dacc06a50f31896af6a506b9e3d5d4a",
+  "src/judge.mjs": "ba1b5df1c1225249fcc3988d89d7231a8d31dc842e335b87ece1534bf89bbacd",
+  "src/presets.mjs": "6565afcc70ae277cbc213c54f0252c08e841ec0e1f368b8bbbb01f88c289562f",
+  "src/protocol.mjs": "92adcf3f3edc1236ef2e32053248b4d97d0ddc150e2715fe67199a80afc0d861",
+  "src/schema.mjs": "2da0b81d5b5640ed9b0208f80f9c98603937dcee126809c1c7d0400d9803c9a6",
+  "CLAIMS.md": "2d79159ed9bf9fcfd6d7483555327a1b3b1319c8ddbf75913f0934e0ce23adb1",
+  "data/stranger/invoice.json": "c310aa81bcd86a7b0a0e7e7fc00f791d8d3e8985c06ef0a773b6fad7fd597956",
+  "data/stranger/recipe.json": "6da5502142db00ca776f3b43be3011d68e6b896a3e336518387aad3eba77fb52",
+  "data/stranger/sql.json": "8e94b9f51481e22adade39724eaddd15b90af7fa432f28dc4ee6255eaf6447d7",
+  "vendor/stitch/nn.mjs": "918c87c899932c5105f7553e99abb491f137416dc5fc537603b4fbf7565c041a",
+  "vendor/stitch/kernel.mjs": "6efe352716e1e150d3f25d16f3beb3f6e5f482f941e49290a3a47adea76d2775",
+  "vendor/femto/validate.mjs": "568b06efba8155c772f85e64c4e433b51ba9c6b33f655ed588573ad7b2f15052",
+  "page/gpu.mjs": "4a799d9cef125b23e16a07c3dd02f6981a8b40bc2fc5e093095076a9d2cbecd6"
+ }
+}
