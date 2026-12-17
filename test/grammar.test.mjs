@@ -274,3 +274,80 @@ test('edges the mutation gate asked about: first letters, short exclusions, inte
   const exact = G.compileGrammar(many(2950)); assert.ok(exact.machine, exact.error); assert.equal(exact.machine.E, 150000);
   assert.match(G.compileGrammar(many(2951)).error, /too many edges/);
 });
+
+test('randomised against brute force: alive, allowed, sample, left to right and firstBad on partial, broken and dead grids', () => {
+  const rnd = mulberry32(2024);
+  const SET = [CASES.obj, CASES.ints, CASES.ident, CASES.rep, CASES.optional, CASES.words, CASES.alts, alt([seq([oneOf(['a', 'b']), opt(lit('c')), oneOf(['d', 'e'])]), seq([lit('a'), rep(oneOf(['x', 'y']), 1, 3, '.')])])];
+  for (const ir of SET) {
+    const m = M(ir), all = grids(m), Bt = G.backTable(m);
+    for (let trial = 0; trial < 60; trial++) {
+      const base = all[Math.floor(rnd() * all.length)], c = Int32Array.from(base);
+      for (let i = 0; i < m.L; i++) if (rnd() < 0.55) c[i] = -1;
+      if (trial % 3 === 0) c[Math.floor(rnd() * m.L)] = Math.floor(rnd() * m.V);
+      const fit = all.filter((g) => g.every((t, i) => c[i] < 0 || c[i] === t)), A = G.allowed(m, c), sm = G.sample(m, c, new Float32Array(m.L * m.V).fill(1), rnd);
+      assert.equal(G.alive(m, c), fit.length > 0);
+      for (let i = 0; i < m.L; i++) for (let t = 0; t < m.V; t++) assert.equal(A[i * m.V + t], fit.some((g) => g[i] === t) ? 1 : 0);
+      if (!fit.length) assert.equal(sm, null);
+      else { assert.ok(G.accepts(m, sm.grid)); for (let i = 0; i < m.L; i++) if (c[i] >= 0) assert.equal(sm.grid[i], c[i]); assert.deepEqual(sm.A, A); }
+      // a prefix of random tokens, walked left to right
+      const pre = Array.from({ length: m.L }, (_, i) => (rnd() < 0.8 ? base[i] : Math.floor(rnd() * m.V)));
+      const bad = all.some((g) => g.every((t, i) => t === pre[i])) ? -1 : (() => { for (let k = 0; k < m.L; k++) if (!all.some((g) => g.slice(0, k + 1).every((t, i) => t === pre[i]))) return k; return m.L; })();
+      assert.equal(G.firstBad(m, Int32Array.from(pre)), bad);
+      let st = [m.start];
+      for (let i = 0; i < m.L && st.length; i++) {
+        const NA = G.nextAllowed(m, Bt, st, i), ok = all.filter((g) => g.slice(0, i).every((t, k) => t === pre[k]));
+        for (let t = 0; t < m.V; t++) assert.equal(NA[t], ok.some((g) => g[i] === t) ? 1 : 0, `left to right cell ${i} token ${t}`);
+        st = G.advance(m, Bt, st, i, pre[i]);
+      }
+    }
+  }
+});
+
+const GOLD_DRAWS = ["{\"a\":2,\"b\":x,\"c\":[f,t]}","{\"a\":2,\"c\":[t,t]}","{\"a\":1,\"c\":[f,t]}","{\"a\":1,\"b\":x,\"c\":[f,t]}","{\"a\":1,\"b\":y,\"c\":[f,t]}","{\"a\":2,\"b\":yx,\"c\":[f]}"];
+test('golden: a seeded draw is exactly reproducible; a committed PAD is kept where other tokens could go', () => {
+  const m = M(CASES.obj), w = new Float32Array(m.L * m.V).map((_, q) => 0.2 + ((q * 7919) % 13) / 13), rnd = mulberry32(77);
+  const draws = Array.from({ length: 6 }, () => text(m, G.sample(m, new Int32Array(m.L).fill(-1), w, rnd).grid));
+  assert.deepEqual(draws, GOLD_DRAWS);
+  const c = new Int32Array(m.L).fill(-1); c[5] = 0;
+  for (let k = 0; k < 60; k++) { const g = G.sample(m, c, w, rnd).grid; assert.ok(G.accepts(m, g)); assert.equal(g[5], 0); }
+  assert.ok(G.allowed(m, new Int32Array(m.L).fill(-1))[5 * m.V] === 1 && grids(m).some((g) => g[5] !== 0), 'cell 5 can hold PAD or a token');
+  assert.equal(G.compileGrammar(alt([])).error, 'empty choice'); assert.equal(G.compileGrammar(rep(lit('a'), 3, 2)).error, 'bad repeat bounds');
+  assert.equal(G.allowed({ ...m, L: 0 }, []), null); assert.equal(G.sample({ ...m, L: 0 }, [], new Float32Array(0), rnd), null);
+});
+
+test('two states that share a next state but not its token: no token, and no draw, crosses over', () => {
+  // after "a" only y may follow; after "b" only x (or, in the second grammar, x or y); both lead to the same state
+  for (const second of [['x'], ['x', 'y']]) {
+    const m = M(alt([seq([lit('a'), oneOf(['y']), lit('!')]), seq([lit('b'), oneOf(second), lit('!')])])), a = m.tokens.indexOf('a'), b = m.tokens.indexOf('b'), x = m.tokens.indexOf('x'), y = m.tokens.indexOf('y');
+    const ca = new Int32Array(m.L).fill(-1); ca[0] = a;
+    const A = G.allowed(m, ca); assert.equal(A[1 * m.V + y], 1); assert.equal(A[1 * m.V + x], 0, 'x never follows a');
+    const cy = new Int32Array(m.L).fill(-1); cy[1] = y;
+    const cx = new Int32Array(m.L).fill(-1); cx[1] = x;
+    const rnd = mulberry32(5), w = new Float32Array(m.L * m.V).fill(1);
+    for (let k = 0; k < 80; k++) {
+      const g1 = G.sample(m, cy, w, rnd).grid; assert.ok(G.accepts(m, g1), text(m, g1)); assert.equal(g1[1], y);
+      const g2 = G.sample(m, cx, w, rnd).grid; assert.ok(G.accepts(m, g2), text(m, g2)); assert.equal(g2[0], b, 'x only follows b');
+      const g3 = G.sample(m, ca, w, rnd).grid; assert.ok(G.accepts(m, g3)); assert.equal(g3[1], y);
+    }
+  }
+});
+
+
+const GOLD_ORDER = {"ident":["aoc","aob","aca","ao","aoa","adb","aab","dac"],"identV":"adc","ints":["4","-1","-5","-9","3","-11","x99","-9"],"intsV":"4"};
+test('golden: draws and the single best grid on grammars whose edges order differently by token and by target', () => {
+  for (const [k, ir] of [['ident', CASES.ident], ['ints', CASES.ints]]) {
+    const m = M(ir), w = new Float32Array(m.L * m.V).map((_, q) => 0.3 + ((q * 104729) % 17) / 17), r = mulberry32(11);
+    assert.deepEqual(Array.from({ length: 8 }, () => text(m, G.sample(m, new Int32Array(m.L).fill(-1), w, r).grid)), GOLD_ORDER[k]);
+    const lp = new Float32Array(m.L * m.V).map((_, q) => -((q * 7) % 5));
+    assert.equal(text(m, G.viterbi(m, new Int32Array(m.L).fill(-1), lp)), GOLD_ORDER[k + 'V']);
+  }
+});
+
+test('a state with the committed token to one place and another token to a shared place: the draw never mixes them', () => {
+  // 'a d' and 'b c' converge on one state (the inner choice ends where Y starts); 'a c' goes elsewhere
+  const o = (x) => oneOf([x]), m = M(alt([seq([alt([seq([o('a'), o('d')]), seq([o('b'), o('c')])]), o('Y')]), seq([o('a'), o('c'), o('Z')])]));
+  const c = new Int32Array(m.L).fill(-1); c[1] = m.tokens.indexOf('c');
+  const rnd = mulberry32(9), w = new Float32Array(m.L * m.V).fill(1), seen = new Set();
+  for (let k = 0; k < 120; k++) { const g = G.sample(m, c, w, rnd).grid; assert.ok(G.accepts(m, g), text(m, g)); seen.add(text(m, g)); }
+  assert.deepEqual([...seen].sort(), ['acZ', 'bcY']);
+});

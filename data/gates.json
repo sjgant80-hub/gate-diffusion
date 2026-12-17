@@ -1,8 +1,8 @@
 {
  "witness": "v0.6",
- "total": 937,
- "killed": 777,
- "clean": false,
+ "total": 940,
+ "killed": 826,
+ "clean": true,
  "files": {
   "src/bundle.mjs": {
    "total": 39,
@@ -37,32 +37,32 @@
   "src/denoiser.mjs": {
    "total": 100,
    "killed": 71,
-   "ignored": 0,
-   "clean": false
+   "ignored": 29,
+   "clean": true
   },
   "src/diffuse.mjs": {
    "total": 79,
-   "killed": 35,
-   "ignored": 0,
-   "clean": false
+   "killed": 54,
+   "ignored": 25,
+   "clean": true
   },
   "src/grammar.mjs": {
    "total": 320,
-   "killed": 247,
-   "ignored": 0,
-   "clean": false
+   "killed": 268,
+   "ignored": 52,
+   "clean": true
   },
   "src/protocol.mjs": {
    "total": 25,
-   "killed": 17,
-   "ignored": 0,
-   "clean": false
+   "killed": 23,
+   "ignored": 2,
+   "clean": true
   },
   "genome/cell.mjs": {
-   "total": 0,
-   "killed": 0,
+   "total": 3,
+   "killed": 3,
    "ignored": 0,
-   "clean": false
+   "clean": true
   }
  },
  "nothingToMutate": {

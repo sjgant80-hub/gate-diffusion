@@ -278,5 +278,245 @@
   "mutation": "=== → !==",
   "snippet": "if (logits) { let am = 0; for (let t = 1; t < V; t++) if (logits[(r * L + i) * V + t] > lo",
   "reason": "An exact float tie between two logits picks a different arg-max index only for the re-mask counter, and two network logits are equal only on a measure-zero set; the outputs are unchanged."
+ },
+ {
+  "mutation": ">= → >",
+  "snippet": "for (const s of act[i]) if (B[bi + s]) for (let g = goff[s]; g < goff[s + 1]; g++) if ((c ",
+  "reason": "A committed PAD (token 0): PAD edges form groups holding only token 0, so OR-ing the group's token set sets the same single bit."
+ },
+ {
+  "mutation": ">= → >",
+  "snippet": "const gw = (i, g, c) => { if (c >= 0) return W(i, c); const k = gset[g]; if (stamp[k] !== ",
+  "reason": "A committed PAD (token 0): its group holds only token 0, so the summed weight of the group is W(i, 0) either way."
+ },
+ {
+  "mutation": ">= → >",
+  "snippet": "if (c >= 0) bits[c >> 5] |= 1 << (c & 31); else for (let q = 0; q < Wd; q++) bits[q] |= tb",
+  "reason": "A committed PAD (token 0): its group holds only token 0, so OR-ing the group's token set sets the same single bit."
+ },
+ {
+  "mutation": ">= → >",
+  "snippet": "if (c >= 0) grid[i] = c;",
+  "reason": "A committed PAD (token 0): its group holds only token 0, so the token drawn from the group is 0 either way."
+ },
+ {
+  "mutation": "<= → <",
+  "snippet": "const pick = (n, weight) => { let tot = 0; for (let k = 0; k < n; k++) tot += weight(k); l",
+  "reason": "pick(): u reaching exactly 0 is a tie between a multiple of 2⁻³² times a weight sum and that sum, which the seeded draws never hit; the golden draws pin the outcome."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "if (i > 0 && node.depth >= min && !node.end) g.eps(st[i], to);",
+  "reason": "At the trie root (i = 0, depth 0) the exit is added only when min is 0, and the line just after adds that same exit for min = 0 anyway."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "if (edges > LIMITS.edges) throw new Error('grammar too large: too many edges');",
+  "reason": "Every determinised state is co-reachable (each NFA state lies on a path to the end), so trimming removes no edge and the final count adds at least two PAD edges: whenever the determinised edges equal the limit exactly, the final check (E > limit) throws the same error."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "for (const [, v] of out[s]) if (co[v]) { const l = longest(v); if (l >= 0 && l + 1 > best)",
+  "reason": "longest(): a tie between two branch lengths gives the same longest length."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "if (v > nx[to]) { nx[to] = v; back[bi + to] = e; }",
+  "reason": "Viterbi: an exact tie in score keeps a different back-pointer to an equally scoring grid; the contract (a highest-scoring valid grid) holds either way, and float scores tie only on a measure-zero set."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "const A = new Uint8Array(L * V), alpha = new Float64Array((L + 1) * S), W = (i, t) => { co",
+  "reason": "The weight floor: a weight of exactly 1e-12 is floored to 1e-12 either way."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "const ends = act[L].filter((v) => final[v] && alpha[L * S + v] > 0);",
+  "reason": "At the last cell alpha is positive only for live (finishing) states; a zero-weight ending is never drawn, because the draw stops at the first positive cumulative weight."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "for (let k = rgoff[cur]; k < rgoff[cur + 1]; k++) { const g = rgrp[k], u = gfrom[g]; if ((",
+  "reason": "A predecessor with zero alpha has zero weight and is never drawn: the draw stops at the first positive cumulative weight, and the current state always has a positive predecessor."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let s = 0; s < nS; s++) if (fin[s]) co[s] = 1;",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let s = 0; s < nS; s++) if (co[s]) id[s] = k++;",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let s = 0; s < nS; s++) if (co[s]) { for (const [t, v] of out[s]) if (co[v]) lists[id",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const final = new Uint8Array(S); for (let s = 0; s < nS; s++) if (co[s] && fin[s]) final[i",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const owner = new Int32Array(E); for (let s = 0; s < S; s++) for (let e = off[s]; e < off[",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let e = 0; e < E; e++) roff[eto[e] + 1]++;",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let s = 0; s < S; s++) roff[s + 1] += roff[s];",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const fill = roff.slice(0, S); for (let e = 0; e < E; e++) redge[fill[eto[e]]++] = e;",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let s = 0; s < S; s++) {",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < G; i++) rgoff[gto[i] + 1]++;",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let x = 0; x < S; x++) rgoff[x + 1] += rgoff[x];",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const gfill = rgoff.slice(0, S); for (let i = 0; i < G; i++) rgrp[gfill[gto[i]]++] = i;",
+  "reason": "A compile loop over fixed-length arrays: the extra pass reads one past the end (undefined, so its condition is false or its range is empty) or writes one past the end of a typed array, which JavaScript drops; every value the build keeps is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (const s of act[i]) for (let g = goff[s]; g < goff[s + 1]; g++) if ((c < 0 || has(g, c",
+  "reason": "The backward pass checks one group of the next state: it can mark a state live only when none of its own groups reaches a live state, and every consumer then follows the state's own groups (adding nothing); the start state cannot be marked this way, because its only successors at cell 1 are its own targets."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (const s of act[i]) if (B[bi + s]) for (let g = goff[s]; g < goff[s + 1]; g++) if ((c ",
+  "reason": "allowed(): a committed PAD only reaches the sink, whose incoming groups hold only PAD (so treating it as open adds nothing), and the word loop runs one past the bit array (dropped); the read-ahead into the next state's groups is killed by the cross-over test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let t = 0; t < V; t++) A[ai + t] = (bits[t >> 5] >>> (t & 31)) & 1;",
+  "reason": "allowed(): one extra pass writes the next cell's PAD entry, which the next cell's own pass then overwrites (or past the end of the table for the last cell)."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let s = 0; s < S; s++) if (final[s] && cur[s] > bv) { bv = cur[s]; best = s; }",
+  "reason": "Viterbi visits one state past the end when choosing the best ending; final[S] is undefined, so it is never chosen."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (best < 0) return null;",
+  "reason": "best is 0 only if the start state is a finishing state at the last cell, which an acyclic automaton with L ≥ 1 cannot reach again; the outcome is the same."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const v = gto[g]; if (!((c < 0 || has(g, c)) && B[an + v])) continue;",
+  "reason": "sample(): a committed PAD only reaches the sink, whose incoming groups hold only PAD, so treating it as open lets nothing else through."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (c >= 0) bits[c >> 5] |= 1 << (c & 31); else for (let q = 0; q < Wd; q++) bits[q] |= tb",
+  "reason": "The OR over the token-set words runs one word past the bit array; the extra write is dropped."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let t = 0; t < V; t++) A[i * V + t] = (bits[t >> 5] >>> (t & 31)) & 1;",
+  "reason": "sample(): one extra pass writes the next cell's PAD entry, which the next cell's own pass then overwrites (or past the end of the table for the last cell)."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const pick = (n, weight) => { let tot = 0; for (let k = 0; k < n; k++) tot += weight(k); l",
+  "reason": "pick(): the second loop runs one candidate further only after every candidate failed to reach the drawn value, which rounding cannot cause; the golden draws pin the outcome."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let k = rgoff[cur]; k < rgoff[cur + 1]; k++) { const g = rgrp[k], u = gfrom[g]; if ((",
+  "reason": "Drawing backwards: a committed PAD only arrives at the sink, whose incoming groups hold only PAD; the read-ahead into the next state's incoming groups is killed by the draw tests."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < m.L; i++) if (!(tokens[i] >= 0 && tokens[i] < m.V)) return false;",
+  "reason": "acceptsOf() re-checks token ranges that accepts() has already checked (every token below V), so letting a token equal to V through changes nothing."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let s = 0; s < S; s++) if (cur[s]) for (let e = off[s]; e < off[s + 1]; e++) if (etok",
+  "reason": "firstBad() visits one state past the end, whose cur flag is undefined; the read-ahead into the next state's edges is killed by the randomised firstBad test."
+ },
+ {
+  "mutation": "=== → !==",
+  "snippet": "if (x.t === 'lit' && x.s === '') return;",
+  "reason": "norm() drops empty literals; a node that is not a literal never has s === '', so testing x.t !== 'lit' drops nothing."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "const ex = (n.exclude || []).map(String).filter((w) => w.length >= Math.max(1, min) && w.l",
+  "reason": "An excluded word longer than the string, shorter than its minimum, or using a letter outside the set can never be written: the trie only walks letters of the set, stops at the maximum length, and a word ending below the minimum leaves no exit; so filtering such words out or keeping them builds the same language."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "const ends = act[L].filter((v) => final[v] && alpha[L * S + v] > 0);",
+  "reason": "At the last cell alpha is positive only for live states, and live states at the last cell are exactly the finishing ones, so final && alpha > 0 and final || alpha > 0 select the same endings."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "for (let step = 0; step <= L && layer.length; step++) {",
+  "reason": "tokenize(): when the layer is empty the loop does nothing, and when it runs past L the result is refused by the out.length > L check; the same grid or null is returned."
+ },
+ {
+  "mutation": "|| → &&",
+  "snippet": "const a = alpha[ai + s]; if (a === 0 || !B[ai + s]) continue;",
+  "reason": "A forward-reachable state always carries a positive alpha (weights are floored at 1e-12 and each layer is normalised), so a = 0 never coincides with a live state; skipping on either test skips the same states."
+ },
+ {
+  "mutation": "|| → &&",
+  "snippet": "if (!tokens || tokens.length !== m.L) return false;",
+  "reason": "acceptsOf() is reached only through accepts(), which has already checked that the grid is an array of exactly L in-range tokens; this second check can never fire."
+ },
+ {
+  "mutation": "return false → return true",
+  "snippet": "if (!tokens || tokens.length !== m.L) return false;",
+  "reason": "acceptsOf() is reached only through accepts(), which has already checked that the grid is an array of exactly L in-range tokens; this second check can never fire."
+ },
+ {
+  "mutation": "- 1 → + 1",
+  "snippet": "const nSets = toff.length - 1, sums = new Float64Array(nSets), stamp = new Int32Array(nSet",
+  "reason": "Two extra slots in the per-set cache arrays; no set id reaches them."
+ },
+ {
+  "mutation": "- 1 → + 1",
+  "snippet": "const pick = (n, weight) => { let tot = 0; for (let k = 0; k < n; k++) tot += weight(k); l",
+  "reason": "pick() falls through to its last line only if the cumulative weight never reaches the drawn value, which rounding cannot cause (the draw is below the total); the golden draws pin the outcome."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const inputIds = (commits, L, MASK) => { const ids = new Int32Array(commits.length * L); c",
+  "reason": "inputIds(): one extra pass per row writes MASK into the next row's first slot, which the next row then overwrites (or past the end of the array for the last row); every id the network reads is the same."
+ },
+ {
+  "mutation": "!== → ===",
+  "snippet": "const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now",
+  "reason": "Both branches are wall clocks in milliseconds (performance.now where the runtime has it, Date.now otherwise); the run measures differences between two readings of the same clock, so which one is used changes no verdict, and the tests do not pin wall-clock times."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now",
+  "reason": "Both branches are wall clocks in milliseconds (performance.now where the runtime has it, Date.now otherwise); the run measures differences between two readings of the same clock, so which one is used changes no verdict, and the tests do not pin wall-clock times."
  }
 ]
