@@ -54,3 +54,22 @@ test('the regularities: what follows them scores 1, what breaks them scores belo
   assert.equal(ruleRate('nope', ['x']), null); assert.equal(ruleRate('code', 'x'), null);
   assert.equal(ruleRate('service', ['{"service":"api"}', '{"env":"dev","replicas":1,"debug":true,"memoryMb":256}']), 0.5);
 });
+
+test('each generator is locked: the same seed gives the same examples, byte for byte', async () => {
+  const { createHash } = await import('node:crypto');
+  const GOLD = { package: '061602d915495d07d6b6777edd8577e18dd87b904c53b6c5ea204d49d619acf7', service: '23abd94344a78f96317f77912ef15b70e475e3d946abe7865486e42b4be47521', code: 'd36c23b26d65f7943a7ca57c8002a6876f7fdcb6e9c4765167141241671f7cf4', dotcube: 'ad9d5590ff6499741f949046da43b9e76d9f3f3304b4b570a14b4a15a3d0226a' };
+  for (const [id, h] of Object.entries(GOLD)) assert.equal(createHash('sha256').update(examples(id, 300, 5).join('\n')).digest('hex'), h, id);
+});
+
+test('each regularity is checked conjunct by conjunct', () => {
+  const P = (o) => ruleRate('package', [JSON.stringify(o)]);
+  assert.equal(P({ name: 'w', type: 'module', private: false, scripts: { test: 'vitest run', build: 'vite build', start: 'node index.js' }, dependencies: { react: '^18.3.1' } }), 0.5, 'react: the start must be vite');
+  assert.equal(P({ name: 'w', type: 'module', private: true, scripts: { test: 'vitest run', build: 'tsc', start: 'vite' }, dependencies: { react: '^18.3.1' } }), 0.5, 'react: the build must be vite build');
+  assert.equal(P({ name: 'w', type: 'module', scripts: { test: 'vitest run', build: 'vite build', start: 'vite' }, dependencies: { react: '^18.3.1' } }), 0.5, 'react: the package must be private');
+  assert.equal(P({ name: 'x-cli', type: 'commonjs', scripts: { test: 'jest' } }), 0.5, 'a cli needs its start script');
+  assert.equal(P({ name: 'x-cli', type: 'module', scripts: { test: 'node --test', start: 'node index.js' } }), 0.5, 'a cli is commonjs');
+  assert.equal(P({ type: 'module', scripts: { test: 'node --test' } }), 1, 'no name: the cli rule does not apply');
+  const C = cellText, row = (name, c) => `${name} ${C(c[0])} ${C(c[1])}|${C(c[2])} ${C(c[3])}|${C(c[4])} ${C(c[5])}`;
+  const silent = ['sender', 'receiver', 'function', 'payload', 'context', 'routing'].map((n, i) => row(n, [0, i === 0 ? 16 : 42, i === 2 ? 42 : 8, 5, 0, 0])).join('\n');
+  assert.equal(ruleRate('dotcube', [silent]), 1, 'silence (0) is a real cell value');
+});

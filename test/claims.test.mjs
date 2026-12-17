@@ -50,6 +50,7 @@ test('each bar sits exactly where CLAIMS.md puts it', () => {
   r = good(); for (const p of r.presets) for (const k of ['diffusion', 'autoregressive', 'gateOnly']) { p[k].n = 0; p[k].valid = 0; } r.strangers = []; assert.equal(pass(r).D1, false, 'nothing minted is not a pass');
   r = good(); r.presets[0].diffusion.ms = 0; assert.equal(summary(r).byPreset.a.speedup, 1000 / 100); r.presets[1].diffusion.ms = 0; assert.equal(summary(r).byPreset.a.speedup, null);
   r = good(); r.presets[0].autoregressive.ms = NaN; assert.equal(summary(r).speedup, 1000 / 300); assert.equal(summary({ presets: [null, preset('a', 1)] }).presets, 1); assert.equal(summary({ presets: [{ id: 'z', error: 'x' }, preset('a', 1)] }).presets, 1);
+  assert.equal(summary({ presets: [preset('a', 1)], strangers: [null, { name: 'e', error: 'x' }, stranger('x')] }).strangers, 1);
   r = good(); r.presets[0].diffusion.rule = null; r.presets[1].diffusion.rule = null; assert.equal(pass(r).D3, false);
   r = good(); r.presets[0].diffusion.rule = null; assert.equal(pass(r).D3, true, 'a seed with no applicable regularity is left out of the mean');
   r = good(); r.strangers[0].train.seconds = 61; assert.equal(pass(r).D4, true); r.strangers[0].train.seconds = 61.5; assert.equal(pass(r).D4, false);

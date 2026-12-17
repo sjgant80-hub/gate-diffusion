@@ -93,10 +93,16 @@ export async function runStranger(be, set, seed, opt = {}) {
   };
 }
 
+// one unit of the run: the device's buffer pool is emptied first (a long run meets many shapes), and an error is RECORDED
+// against that unit (D1 then fails) instead of losing every unit already run
+async function unit(be, fn, label) {
+  if (be && typeof be.trim === 'function') be.trim();
+  try { return await fn(); } catch (e) { return { ...label, error: String(e && e.message || e) }; }
+}
 /** runAll(be, opt) → the whole record. opt.strangers = the three stranger sets; opt.onProgress(text) for the page */
 export async function runAll(be, opt = {}) {
   const P = { ...PROTOCOL, ...opt }, say = opt.onProgress || (() => {}), presets = [], strangers = [], t0 = now();
-  for (const id of P.presets) for (const seed of P.seeds) { say(`${id} · seed ${seed}`); presets.push(await runPreset(be, id, seed, opt)); }
-  for (const [i, set] of (opt.strangers || []).entries()) { say(`stranger ${set.name}`); strangers.push(await runStranger(be, set, P.seeds[i % P.seeds.length], opt)); }
+  for (const id of P.presets) for (const seed of P.seeds) { say(`${id} · seed ${seed}`); presets.push(await unit(be, () => runPreset(be, id, seed, opt), { id, seed })); }
+  for (const [i, set] of (opt.strangers || []).entries()) { say(`stranger ${set.name}`); strangers.push(await unit(be, () => runStranger(be, set, P.seeds[i % P.seeds.length], opt), { name: set.name })); }
   return { v: 'gate-diffusion-run/1', protocol: PROTOCOL, backend: be && be.name, presets, strangers, seconds: +((now() - t0) / 1000).toFixed(1) };
 }

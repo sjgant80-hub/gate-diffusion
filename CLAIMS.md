@@ -42,6 +42,14 @@ training stops by 60 s (one second of slack for the last step), 100% of the 32 m
 held-out loss is at most 0.75 × what the gate alone pays (the model has learned at least a quarter of the uncertainty
 the gate leaves).
 
+## Run attempts
+
+**Attempt 1** (seal `7fe133eaee73`, commit `7797b7d`): stopped after 85 minutes, at dotcube seed 101, with "the network
+could not run"; nothing was recorded and no record was published. Diagnosed cause (dotcube alone trains cleanly; the failure is cumulative): the WebGPU backend pooled every buffer it ever
+used and never freed one, so a long run's many shapes exhausted memory and an allocation failed inside the network's
+forward pass. Fix (in the second seal): the pool is capped at 192 MB and emptied between units of the run, and the
+protocol records an error against a unit (which fails D1) instead of stopping. The bars above did not change.
+
 ## What is not claimed
 
 The network is small (it trains in a minute in a browser); the regularities it learns are those a few hundred examples

@@ -55,4 +55,10 @@ test('runAll walks the plan and hands claims.mjs a record it can rule on', async
   assert.deepEqual(said, ['dotcube · seed 101', 'stranger s']); assert.deepEqual(run.protocol, PROTOCOL); assert.ok(run.seconds >= 0);
   const v = verdicts(run); assert.equal(v[0].pass, true); assert.equal(v[3].pass, false, 'one stranger set is not three');
   const none = await runAll(cpuBackend, { ...FAST, presets: [], seeds: [1] }); assert.deepEqual(none.presets, []); assert.deepEqual(none.strangers, []);
+  let trims = 0; const lost = { name: 'gpu', trim() { trims++; }, async gemm() { throw Object.assign(new Error('device lost'), { fatal: true }); } };
+  const broken = await runAll(lost, { ...FAST, presets: ['service', 'dotcube'], seeds: [5], strangers: [set] });
+  assert.deepEqual(broken.presets, [{ id: 'service', seed: 5, error: 'device lost' }, { id: 'dotcube', seed: 5, error: 'device lost' }]);
+  assert.deepEqual(broken.strangers, [{ name: 's', error: 'device lost' }]); assert.equal(trims, 3, 'the pool is emptied before every unit');
+  assert.equal(verdicts(broken)[0].pass, false);
+  const plain = await runAll({ name: 'p', async gemm() { throw 'odd'; } }, { ...FAST, presets: ['service'], seeds: [5] }); assert.match(plain.presets[0].error, /could not run|odd/);
 });

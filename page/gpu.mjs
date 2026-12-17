@@ -37,10 +37,13 @@ export async function makeGpuBackend() {
   const device = await adapter.requestDevice();
   const module = device.createShaderModule({ code: WGSL });
   const pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } });
-  const U = GPUBufferUsage, pool = new Map();
-  // buffers are pooled by (usage, rounded size): a training step repeats the same few shapes thousands of times
-  const take = (bytes, usage) => { const size = Math.max(256, Math.ceil(bytes / 256) * 256), k = usage + ':' + size, l = pool.get(k); return { size, k, buf: l && l.length ? l.pop() : device.createBuffer({ size, usage }) }; };
-  const give = (h) => { if (!pool.has(h.k)) pool.set(h.k, []); pool.get(h.k).push(h.buf); };
+  const U = GPUBufferUsage, pool = new Map(), CAP = 192 * 2 ** 20;
+  let pooled = 0;
+  // buffers are pooled by (usage, rounded size): a training step repeats the same few shapes thousands of times. The pool
+  // is capped: past CAP bytes a returned buffer is destroyed, and trim() empties it (a long run meets many shapes, and a
+  // mapped read-back buffer holds memory on both sides until it is destroyed).
+  const take = (bytes, usage) => { const size = Math.max(256, Math.ceil(bytes / 256) * 256), k = usage + ':' + size, l = pool.get(k); if (l && l.length) { pooled -= size; return { size, k, buf: l.pop() }; } return { size, k, buf: device.createBuffer({ size, usage }) }; };
+  const give = (h) => { if (pooled + h.size > CAP) { h.buf.destroy(); return; } if (!pool.has(h.k)) pool.set(h.k, []); pool.get(h.k).push(h.buf); pooled += h.size; };
   const dimsArr = new Uint32Array(8);
   const be = {
     name: 'webgpu',
@@ -59,6 +62,8 @@ export async function makeGpuBackend() {
       return out;
     },
     device,
+    trim() { for (const l of pool.values()) for (const b of l) b.destroy(); pool.clear(); pooled = 0; },
+    get pooledBytes() { return pooled; },
   };
   // a failing GPU is fatal to a run: the kernels return null on malformed input but let an error marked fatal through
   const rawGemm = be.gemm; be.gemm = async (...args) => { try { return await rawGemm.apply(be, args); } catch (e) { if (e && typeof e === 'object') e.fatal = true; throw e; } };

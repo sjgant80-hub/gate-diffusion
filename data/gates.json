@@ -1,25 +1,37 @@
 {
  "witness": "v0.6",
- "total": 201,
- "killed": 173,
+ "total": 413,
+ "killed": 406,
  "clean": false,
  "files": {
   "src/bundle.mjs": {
-   "total": 48,
-   "killed": 36,
-   "ignored": 0,
-   "clean": false
+   "total": 39,
+   "killed": 38,
+   "ignored": 1,
+   "clean": true
   },
   "src/judge.mjs": {
-   "total": 106,
-   "killed": 99,
+   "total": 100,
+   "killed": 100,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/claims.mjs": {
+   "total": 45,
+   "killed": 44,
+   "ignored": 1,
+   "clean": true
+  },
+  "src/schema.mjs": {
+   "total": 141,
+   "killed": 139,
    "ignored": 0,
    "clean": false
   },
-  "src/claims.mjs": {
-   "total": 47,
-   "killed": 38,
-   "ignored": 0,
+  "src/presets.mjs": {
+   "total": 88,
+   "killed": 85,
+   "ignored": 1,
    "clean": false
   }
  },

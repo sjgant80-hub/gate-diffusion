@@ -153,3 +153,41 @@ test('every grammar the schema reader writes is never looser than the schema (ch
   assert.ok(all.length > 100);
   for (const g of all) assert.deepEqual(checkJson(s, JSON.parse(detokenize(m, g))), []);
 });
+
+test('edges the mutation gate asked about: bounds, messages, classes, shapes', () => {
+  // multipleOf 0 or negative falls back to the default 0.01 step
+  for (const mo of [0, -1]) { const m = fromSchema({ type: 'number', minimum: 0, maximum: 1, multipleOf: mo }); assert.ok(fits(m, '0.01') && fits(m, '0.5') && fits(m, '1')); }
+  assert.ok(fits(fromSchema({ type: 'number', minimum: 1, maximum: 1, multipleOf: 1 }), '1'), 'a single number is a range');
+  assert.ok(S.jsonSchemaToIR({ type: 'number', minimum: 0, maximum: 19999, multipleOf: 1 }).ir, 'exactly 20,000 numbers is inside the limit');
+  assert.equal(S.jsonSchemaToIR({ type: 'number', minimum: 0, maximum: 20000, multipleOf: 1 }).error, '$: 20001 possible numbers; narrow minimum/maximum or raise multipleOf (limit 20,000)');
+  // templates: equal bounds are ranges, not errors
+  assert.deepEqual(S.parseTemplate('{{ident:3-3}}')[0].hole, { type: 'ident', min: 3, max: 3 }); assert.deepEqual(S.parseTemplate('{{int:5-5}}')[0].hole, { type: 'int', min: 5, max: 5 });
+  assert.equal(S.templateToIR('{{ident:5-2}}').error, 'hole range "5-2" must read like 1-8'); assert.equal(S.templateToIR('{{what}}').error, 'unknown hole {{what}}: use ident, idents, int, one or text');
+  assert.equal(S.templateToIR('{{int:9-1}}').error, '{{int:9-1}} must read like int:0-99');
+  // pattern classes
+  const pa = (p, ok, bad) => { const m = fromSchema({ type: 'string', pattern: p }); for (const x of ok) assert.ok(fits(m, `"${x}"`), `${p} ${x}`); for (const x of bad) assert.ok(!fits(m, `"${x}"`), `${p} not ${x}`); };
+  pa('^[a-a]$', ['a'], ['b']); pa('^[axz]$', ['a', 'x', 'z'], ['m']); pa('^[ab-]$', ['-', 'b'], ['c']); pa('^[a][b]$', ['ab'], ['a', 'ba']); pa('^[\\]a]$', [']', 'a'], ['b']);
+  assert.equal(S.jsonSchemaToIR({ type: 'string', pattern: '^[ab$' }).error, 'pattern ^[ab$: unsupported class');
+  assert.equal(S.jsonSchemaToIR({ type: 'string', pattern: 'a$' }).error, 'pattern a$: anchor it with ^…$'); assert.equal(S.jsonSchemaToIR({ type: 'string', pattern: '^a' }).error, 'pattern ^a: anchor it with ^…$');
+  assert.throws(() => S.patternToIR('^[z-a]$', 3), /bad range/);
+  // canonical keeps values whose shape does not match the schema as they are
+  assert.equal(S.canonical({ type: 'object', properties: { a: {} } }, [1, 2]), '[1,2]'); assert.equal(S.canonical({ type: 'object' }, { b: 1 }), '{"b":1}');
+  assert.equal(S.canonical({ type: 'array', items: {} }, 'str'), '"str"'); assert.equal(S.canonical({ type: 'array' }, [2, 1]), '[2,1]');
+  // inferred patterns hold only what JSON writes as itself
+  const odd = S.inferSchema(['a"b', 'c\\d', 'e\u007ff', 'g\nh', 'ijk', 'lmn']);
+  assert.ok(!odd.pattern.includes('"') && !odd.pattern.includes('\u007f') && !odd.pattern.includes('\n') && !odd.pattern.includes('\\\\'), odd.pattern);
+  // exact messages from every reader
+  assert.equal(S.jsonSchemaToIR({ type: 'date' }).error, '$: give a type (string, integer, number, boolean, null, array, object) or an enum');
+  const C = { ground: [1], signal: [1], gate: [1], heart: [1], voice: [1], mirror: [1] };
+  assert.equal(S.dotcubeToIR(null).error, 'a dot-cube vocabulary needs 1 to 6 clusters'); assert.equal(S.dotcubeToIR({ clusters: 'x' }).error, 'a dot-cube vocabulary needs 1 to 6 clusters');
+  assert.equal(S.dotcubeToIR('x').error, 'a dot-cube vocabulary needs 1 to 6 clusters');
+  assert.ok(S.dotcubeToIR({ clusters: Array.from({ length: 6 }, (_, i) => ({ name: 'c' + i, cells: C })) }).ir, 'six clusters is a block');
+  assert.equal(S.dotcubeToIR({ clusters: [{ name: 5, cells: C }] }).error, 'cluster 1: a short lowercase name'); assert.equal(S.dotcubeToIR({ clusters: [{ name: 'ok', cells: C }, 'x'] }).error, 'cluster 2: a short lowercase name');
+  assert.equal(S.dotcubeToIR({ clusters: [{ name: 'Bad', cells: C }] }).error, 'cluster 1: a short lowercase name');
+  assert.equal(S.dotcubeToIR({ clusters: [{ name: ['ok'], cells: C }] }).error, 'cluster 1: a short lowercase name', 'a name must be a string, not something that prints as one');
+  assert.ok(S.dotcubeToIR({ clusters: [{ name: 'a234567890123456', cells: C }] }).ir); assert.ok(S.dotcubeToIR({ clusters: [{ name: 'a2345678901234567', cells: C }] }).error);
+  assert.equal(S.dotcubeToIR({ clusters: [{ name: 'ok', cells: { ...C, signal: undefined } }] }).error, 'cluster ok: cell signal needs its allowed values');
+  assert.equal(S.dotcubeToIR({ clusters: [{ name: 'ok', cells: { ...C, signal: [] } }] }).error, 'cluster ok: cell signal needs its allowed values');
+  assert.equal(S.buildSpec({ get kind() { throw new Error('boom'); } }).error, 'boom');
+  assert.equal(S.buildSpec({ get kind() { throw 'plain'; } }).error, 'plain');
+});

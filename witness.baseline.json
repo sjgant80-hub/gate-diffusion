@@ -1,0 +1,32 @@
+[
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0, o = 0; i < s.length; i += 4, o += 3) {",
+  "reason": "One extra pass at i = s.length reads past the string (indexOf of undefined is -1) and writes past the end of a fixed-length Uint8Array; a typed array drops out-of-range writes, so the bytes returned are identical for every input."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "test: (run) => { const s = summary(run), rows = Object.entries(s.byPreset), lifted = rows.",
+  "reason": "rows (the per-preset table) is empty only when no preset ran without an error; then no diffusion structure was minted, novelty is null and D3 already fails on its novelty conjunct, so rows.length > 0 versus >= 0 never changes a verdict."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "const p = PRESETS[id]; if (!p || !(n > 0)) return [];",
+  "reason": "examples(id, 0, seed) returns an empty list whether the n > 0 guard stops it or Array.from({ length: 0 }) builds nothing, so n > 0 versus n >= 0 gives the same result for every input."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (p[i] === '[') { let j = i + 1; while (j < p.length && p[j] !== ']') j += p[j] === '\\\\'",
+  "reason": "For an unterminated class the scan ends at j = p.length; one more step reads p[p.length] (undefined, not a closing bracket) and moves j past the end, and the very next check (j >= p.length) refuses the pattern with the same message either way."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const chance = (rng, p) => rng() < p;",
+  "reason": "rng() < p and rng() <= p differ only when mulberry32 returns exactly p; it returns multiples of 2^-32, so 0.3, 0.4, 0.6 and 0.8 are never hit and 0.5 is one value in 2^32; the golden hash over 300 examples of every generator is unchanged."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (name === 'routing' && rng() < 0.7) { cell[0] = v('convergence'); cell[4] = v('orchestr",
+  "reason": "rng() < 0.7 and rng() <= 0.7 differ only when mulberry32 returns exactly 0.7, which it cannot (it returns multiples of 2^-32 and 0.7 is not one); the golden hash over 300 dot-cube examples is unchanged."
+ }
+]
