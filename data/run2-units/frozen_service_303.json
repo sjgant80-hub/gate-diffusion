@@ -1,0 +1,75 @@
+{
+ "id": "service",
+ "seed": 303,
+ "L": 33,
+ "S": 53,
+ "E": 503,
+ "V": 62,
+ "examples": 600,
+ "rejected": 0,
+ "train": {
+  "steps": 400,
+  "seconds": 91.04,
+  "first": 2.4666,
+  "last": 0.9955
+ },
+ "heldOut": {
+  "model": 0.6313,
+  "uniform": 2.2978,
+  "cells": 945
+ },
+ "diffusion": {
+  "ms": 638,
+  "runs": [
+   1253,
+   638,
+   578
+  ],
+  "forwards": 8,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.4166666666666667,
+  "gateRemasks": 3925,
+  "forced": 277
+ },
+ "autoregressive": {
+  "ms": 1500,
+  "runs": [
+   1590,
+   1457,
+   1500
+  ],
+  "forwards": 25,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.546875
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.078125
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "samples": [
+  "{\"service\":\"billing\",\"env\":\"staging\",\"region\":\"ap-south\",\"replicas\":2,\"memoryMb\":128,\"port\":7070,\"debug\":false,\"owner\":\"core\"}",
+  "{\"service\":\"billing\",\"env\":\"dev\",\"region\":\"us-east\",\"replicas\":1,\"memoryMb\":128,\"port\":7070,\"debug\":true,\"owner\":\"ckar\"}",
+  "{\"service\":\"billing\",\"env\":\"dev\",\"region\":\"eu-west\",\"replicas\":1,\"memoryMb\":128,\"port\":7070,\"debug\":true,\"owner\":\"crrrp\"}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 106,
+ "load": {
+  "before": 41,
+  "waitedSeconds": 0,
+  "after": 74
+ }
+}

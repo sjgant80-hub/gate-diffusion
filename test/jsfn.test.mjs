@@ -84,3 +84,17 @@ test('the grammar refuses a vocabulary it cannot use, and bad bounds', () => {
   assert.ok(tokenize(one, 'function f(a) {\n  return a(a);\n}')); assert.equal(tokenize(one, 'function f(a, a) {\n  return a;\n}'), null); assert.equal(tokenize(one, 'function f(a) {\n  return a + a;\n}'), null);
   assert.equal(tokenize(one, 'function f(a) {\n  return a(a)(a);\n}'), null); assert.equal(tokenize(one, 'function f(a) {\n  return a(a, a);\n}'), null); assert.equal(tokenize(one, 'function f(a) {\n  return (a + a);\n}'), null);
 });
+
+test('the edges of the reader and the grammar', () => {
+  assert.equal(lex('x'.repeat(4000)).length, 1, 'exactly 4,000 characters is read');
+  assert.ok(jsfnIR({ names: ['f'], idents: ['a'] }, { params: 4, terms: 4, suffixes: 4, args: 4, inner: 4 }).ir, 'a bound of 4 is allowed');
+  assert.equal(jsfnIR(null).error, 'names: give at least one function name'); assert.equal(jsfnIR('x').error, 'names: give at least one function name');
+  assert.equal(jsfnIR({ names: ['f'], idents: [] }).error, 'idents: give at least one identifier');
+  assert.equal(jsfnIR({ names: ['f'], idents: ['a'] }, { terms: 0 }).error, 'bound terms must be 1 to 4');
+  assert.equal(canonicalFunction('function f(a) { return a b c; }'), null, 'two names side by side are not an operator');
+  assert.equal(canonicalFunction('function f(a) { return a ) b; }'), null);
+  assert.equal(canonicalFunction('function f(a) { return [a); }'), null, 'only ( opens a parenthesis');
+  assert.equal(canonicalFunction('function f(a) { return a(null, true) + (null + undefined); }'), 'function f(a) {\n  return a(null, true) + (null + undefined);\n}');
+  const m = compileGrammar(jsfnIR({ names: ['f'], idents: ['a'] }).ir).machine;
+  for (const t of ['function f(a) {\n  return a(null, true);\n}', 'function f(a) {\n  return (undefined + false);\n}', 'function f(a) {\n  return a(this.a);\n}', 'function f(a) {\n  return a(this);\n}']) assert.ok(tokenize(m, t), t);
+});

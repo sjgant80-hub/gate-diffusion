@@ -100,3 +100,33 @@ test('a record that cannot be read is failed, never passed', () => {
   const weird = { presets: [7, null, 'x'], strangers: 'no', tiny: {}, frozen: null };
   assert.ok(verdicts2(weird).every((v) => v.pass !== true));
 });
+
+test('the edges: the bar exactly, nothing timed, nothing minted, an empty or broken record, a NaN', () => {
+  // the lift exactly at the bar passes (one seed a preset)
+  const one = good(); one.presets = IDS.map((id) => unit(id, 101, { diffusion: { ...unit(id, 101).diffusion, rule: 0.25 }, gateOnly: { n: 32, valid: 32, rule: 0.05 } }));
+  assert.equal(summary2(one).byPreset.npm.lift, 0.2); assert.equal(pass(one)[2], true);
+  // a preset with no diffusion timing shows ? (never Infinity), and its CPU-draw factor is null
+  const zero = good(); for (const p of zero.presets.filter((x) => x.id === 'npm')) { p.diffusion.ms = 0; p.diffusionCpu.ms = 0; }
+  assert.match(verdicts2(zero)[1].result, / npm \?× /); assert.equal(summary2(zero).byPreset.npm.speedup, null); assert.equal(summary2(zero).byPreset.npm.speedupCpu, null);
+  assert.equal(ablation2(zero).find((x) => x.piece === 'draw' && x.preset === 'npm').cpu, null);
+  const flat = good(); for (const p of flat.presets) { p.diffusion.ms = 0; p.diffusionCpu.ms = 0; }
+  assert.equal(summary2(flat).speedup, null); assert.equal(summary2(flat).speedupCpu, null);
+  // nothing minted is not a pass, even with no failures
+  const empty = good(); empty.presets = [unit('npm', 101, { diffusion: { ms: 1, n: 0, valid: 0, novel: 0 }, diffusionCpu: { ms: 1, n: 0, valid: 0 }, autoregressive: { ms: 1, n: 0, valid: 0 }, gateOnly: { n: 0, valid: 0 } })]; empty.tiny = []; empty.strangers = []; empty.frozen = [];
+  assert.equal(summary2(empty).minted, 0); assert.equal(pass(empty)[0], false);
+  // a record whose every real unit errored: no GPU draw shown, no quiet machine shown
+  const errs = good(); errs.presets = [{ id: 'npm', error: 'x' }];
+  assert.equal(summary2(errs).gpuDraw, false); assert.equal(summary2(errs).quiet, false); assert.equal(summary2(errs).maxLoad, null);
+  // a NaN regularity rate is left out of the mean, not carried into it
+  const nan = good(); nan.presets.find((x) => x.id === 'npm').diffusion.rule = NaN;
+  assert.ok(Math.abs(summary2(nan).byPreset.npm.ruleModel - 0.8) < 1e-12); assert.match(verdicts2(nan)[2].result, /npm \+0\.50/);
+  const inf = good(); for (const p of inf.presets.filter((x) => x.id === 'npm')) p.diffusion.rule = Infinity; assert.equal(summary2(inf).byPreset.npm.ruleModel, null); assert.match(verdicts2(inf)[2].result, /npm \?/);
+  // the network-alone counts per preset
+  const s = summary2(good()); assert.equal(s.byPreset.npm.netValid, 6); assert.equal(s.byPreset.npm.netN, 96); assert.equal(s.byPreset.npm.n, 288); assert.equal(s.byPreset.npm.novel, 285);
+  const miss = good(); for (const p of miss.presets) delete p.networkOnly; assert.equal(summary2(miss).byPreset.npm.netValid, 0); assert.equal(summary2(miss).byPreset.npm.netN, 0); assert.equal(summary2(miss).netValidity, null);
+});
+
+test('a lift of exactly zero is written +0.00', () => {
+  const r = good(); for (const p of r.presets.filter((x) => x.id === 'js')) p.diffusion.rule = 0.3;
+  assert.match(verdicts2(r)[2].result, /js \+0\.00$/);
+});

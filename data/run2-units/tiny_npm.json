@@ -1,0 +1,45 @@
+{
+ "id": "npm",
+ "seed": 101,
+ "tiny": true,
+ "trained": 40,
+ "heldOutN": 200,
+ "train": {
+  "steps": 400,
+  "seconds": 1064.78,
+  "last": 1.1806
+ },
+ "heldOut": {
+  "model": 3.0817,
+  "uniform": 2.7165,
+  "cells": 2332
+ },
+ "diffusion": {
+  "n": 32,
+  "valid": 32,
+  "novel": 32,
+  "rule": null
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.4473684210526316
+ },
+ "samples": [
+  "{\"name\":\"es-plged-aineainein\",\"version\":\"5.6.3\",\"license\":\"MIT\",\"main\":\"index.js\"}",
+  "{\"name\":\"babel-erases-ainbnb\",\"version\":\"5.0.0\",\"license\":\"MIT\",\"main\":\"index.js\",\"scripts\":{\"test\":\"npm run tests-only\"}}",
+  "{\"name\":\"babel-er-aen-ainann\",\"version\":\"5.0.3\",\"license\":\"MIT\",\"main\":\"index.js\",\"scripts\":{\"test\":\"npm run tests-only\"}}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 1091,
+ "load": {
+  "before": 100,
+  "waitedSeconds": 0,
+  "after": 70
+ }
+}

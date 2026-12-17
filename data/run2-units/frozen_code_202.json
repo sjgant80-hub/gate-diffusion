@@ -1,0 +1,75 @@
+{
+ "id": "code",
+ "seed": 202,
+ "L": 59,
+ "S": 1034,
+ "E": 63768,
+ "V": 75,
+ "examples": 600,
+ "rejected": 0,
+ "train": {
+  "steps": 400,
+  "seconds": 321.31,
+  "first": 3.9542,
+  "last": 1.4335
+ },
+ "heldOut": {
+  "model": 1.0748,
+  "uniform": 3.6932,
+  "cells": 1612
+ },
+ "diffusion": {
+  "ms": 1974,
+  "runs": [
+   2599,
+   1919,
+   1974
+  ],
+  "forwards": 8,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.2737642585551331,
+  "gateRemasks": 3312,
+  "forced": 662
+ },
+ "autoregressive": {
+  "ms": 5915,
+  "runs": [
+   6727,
+   5665,
+   5915
+  ],
+  "forwards": 39,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.3188405797101449
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "samples": [
+  "function sivSsSre(y, r, y) {\n  var r = ruy / 6;\n  return r;\n}",
+  "function divesSre(y) {\n  var resur = rus - 2;\n  return r;\n}",
+  "function divProre(v, y, v) {\n  var rur = y / 55;\n  return r;\n}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 356,
+ "load": {
+  "before": 76,
+  "waitedSeconds": 0,
+  "after": 87
+ }
+}

@@ -187,3 +187,56 @@ test('the batched lattice draw (a backend\'s draw): used when offered, every gri
   assert.equal(tr.trace.reduce((a, t) => a + t.events.length, 0) > 0, true);
   for (const t of tr.trace) for (const e of t.events) { assert.equal(e.kind, 'gate'); assert.ok(e.cell >= 0 && e.cell < m.L && e.token >= 0 && e.token < m.V); }
 });
+
+// golden for the batched path: the same sampler with the reference draw as the backend's draw, recorded from the sealed code
+import { readFileSync as readGold } from 'node:fs';
+test('golden: the batched draw path is exactly reproducible (grids, stats, the trace and its events)', async () => {
+  const G = JSON.parse(readGold(new URL('./diffuse.batch.golden.json', import.meta.url), 'utf8'));
+  const net = makeDenoiser({ V: m.V, L: m.L, seed: 4, ...SMALL }), be = { ...cpuBackend, draw: async (...a) => drawRef(...a) };
+  const T = (r) => r.grids.map((g) => Array.from(g));
+  const a = await D.diffuseGrids(be, net, m, 6, { seed: 3, temp: 0.5 }), b = await D.diffuseGrids(be, null, m, 4, { seed: 9 }), c = await D.diffuseGrids(be, net, m, 4, { seed: 8, steps: 5 });
+  assert.deepEqual(T(a), G.a.t); assert.deepEqual(a.stats, G.a.s); assert.deepEqual(a.trace.map((x) => [Array.from(x.grid), x.events]), G.a.tr);
+  assert.deepEqual(T(b), G.b.t); assert.deepEqual(b.stats, G.b.s); assert.equal(b.stats.drawFallbacks, 0, 'the gate alone goes through the batch with zero logits');
+  assert.deepEqual(T(c), G.c.t); assert.deepEqual(c.stats, G.c.s);
+});
+
+test('batched path: a remask event names the network\'s first favourite, only for the first grid; a committed PAD is held', async () => {
+  const L = m.L, V = m.V, net = makeDenoiser({ V, L, seed: 4, ...SMALL });
+  // a draw that reports every open cell of grid 1 (not grid 0) as a forbidden favourite
+  const second = { ...cpuBackend, draw: async (...a) => drawRef(...a).map((x, r) => x && { ...x, bad: x.bad.map(() => (r === 1 ? 1 : 0)) }) };
+  const r1 = await D.diffuseGrids(second, net, m, 2, { seed: 5 });
+  assert.ok(r1.stats.gateRemasks > 0); assert.equal(r1.trace.reduce((s, t) => s + t.events.length, 0), 0, 'events are grid 0\'s only');
+  // grid 0's favourites: tied logits, and a huge logit on the NEXT cell's first token (which must never be read)
+  const tied = { ...cpuBackend, gemm: cpuBackend.gemm, draw: async (...a) => drawRef(...a).map((x, r) => x && { ...x, bad: x.bad.map(() => (r === 0 ? 1 : 0)) }) };
+  const rt = await D.diffuseGrids(tied, net, m, 1, { seed: 6, steps: 2 });
+  for (const t of rt.trace) for (const e of t.events) { assert.ok(e.token >= 0 && e.token < V); }
+  // a committed PAD cell: a backend grid that disagrees with it is not used
+  const pad = m.L - 1, padFirst = { ...cpuBackend, draw: async (mm, commits, ...rest) => drawRef(mm, commits, ...rest).map((x, r) => { if (!x || commits[r][pad] !== 0) return x; const g = Int32Array.from(x.grid); g[pad] = 1; return { ...x, grid: g }; }) };
+  const rp = await D.diffuseGrids(padFirst, net, m, 4, { seed: 7 }); for (const g of rp.grids) assert.ok(accepts(m, g));
+  // the forced flag and the confidence come from the draw: a cell the draw says has one choice is filled free
+  const one = { ...cpuBackend, draw: async (...a) => drawRef(...a).map((x) => x && { ...x, choices: x.choices.map(() => 1) }) };
+  const r2 = await D.diffuseGrids(one, net, m, 2, { seed: 5 }); assert.equal(r2.stats.forced, r2.grids.length * m.L, 'every cell filled free in the first step');
+  const low = { ...cpuBackend, draw: async (...a) => drawRef(...a).map((x) => x && { ...x, conf: x.conf.map((v, i) => (i === 3 ? 0.999 : 0.001)) }) };
+  const r3 = await D.diffuseGrids(low, net, m, 1, { seed: 5 }); const open3 = r3.trace[0].grid; assert.ok(open3[3] >= 0, 'the surest open cell is committed first');
+});
+
+test('argmax for a remask event: the first of tied favourites, never past the cell', async () => {
+  const L = m.L, V = m.V;
+  // a network stand-in whose logits are all tied, except the next cell's first token, which is huge
+  const fakeNet = makeDenoiser({ V, L, seed: 1, ...SMALL });
+  const be = { ...cpuBackend, draw: async (mm, commits, logits, ...rest) => { for (let q = 0; q < logits.length; q++) logits[q] = (q % V === 0 && Math.floor(q / V) % L === 1) ? 1000 : 0; return drawRef(mm, commits, logits, ...rest).map((x, r) => x && { ...x, bad: x.bad.map((b, i) => (r === 0 && i === 0 ? 1 : 0)) }); } };
+  const r = await D.diffuseGrids(be, fakeNet, m, 1, { seed: 2, steps: 1 });
+  const ev = r.trace[0].events; assert.equal(ev.length, 1); assert.equal(ev[0].cell, 0); assert.equal(ev[0].token, 0, 'all tied: the first token is the favourite, and cell 1\'s token 0 is never read');
+});
+
+test('batched path: a valid grid that ignores a committed PAD cell is not used', async () => {
+  const net = makeDenoiser({ V: m.V, L: m.L, seed: 4, ...SMALL }), full = tokenize(m, '{kA,vxyz,o[1,2]}');
+  assert.ok(full && full[m.L - 1] !== 0 && accepts(m, full), 'a whole that fills every cell');
+  // the backend hands back that full-length whole whenever the last cell is committed to PAD
+  const liar = { ...cpuBackend, draw: async (mm, commits, ...rest) => drawRef(mm, commits, ...rest).map((x, r) => (x && commits[r][m.L - 1] === 0 ? { ...x, grid: Int32Array.from(full) } : x)) };
+  let saw = 0;
+  const r = await D.diffuseGrids(liar, net, m, 6, { seed: 11, onStep: (s, commits) => { saw += commits.filter((c) => c[m.L - 1] === 0).length; } });
+  assert.ok(saw > 0, 'some grid committed its last cell to PAD');
+  assert.ok(r.stats.drawFallbacks > 0, 'and the backend\'s disagreeing grid was drawn again on the CPU');
+  for (const g of r.grids) assert.ok(accepts(m, g));
+});

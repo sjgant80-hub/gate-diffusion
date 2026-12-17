@@ -1,0 +1,93 @@
+{
+ "id": "npm",
+ "seed": 303,
+ "L": 116,
+ "S": 366,
+ "E": 3182,
+ "V": 112,
+ "trained": 1834,
+ "heldOutN": 200,
+ "gpuDraw": true,
+ "train": {
+  "steps": 400,
+  "seconds": 335.68,
+  "first": 3.2151,
+  "last": 1.9686
+ },
+ "heldOut": {
+  "model": 2.0147,
+  "uniform": 2.7267,
+  "cells": 2413
+ },
+ "diffusion": {
+  "ms": 2325,
+  "runs": [
+   2686,
+   2225,
+   2325
+  ],
+  "forwards": 8,
+  "draw": "batch",
+  "drawFallbacks": 0,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": null,
+  "gateRemasks": 3989,
+  "forced": 2499
+ },
+ "diffusionCpu": {
+  "ms": 2427,
+  "runs": [
+   2526,
+   2198,
+   2427
+  ],
+  "forwards": 8,
+  "draw": "cpu",
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": null
+ },
+ "autoregressive": {
+  "ms": 10356,
+  "runs": [
+   10356,
+   9974,
+   10389
+  ],
+  "forwards": 45,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.06382978723404255
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.4358974358974359
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 0.9106529209621993,
+ "heldOutRule": 0.8493150684931506,
+ "samples": [
+  "{\"name\":\"ntr--strarermarereer\",\"version\":\"1.1.0\",\"license\":\"MIT\"}",
+  "{\"name\":\"core--eores\",\"version\":\"1.1.0\",\"license\":\"MIT\",\"type\":\"module\"}",
+  "{\"name\":\"cstr-natees\",\"version\":\"1.0.0\",\"license\":\"MIT\"}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 391,
+ "load": {
+  "before": 29,
+  "waitedSeconds": 0,
+  "after": 75
+ }
+}

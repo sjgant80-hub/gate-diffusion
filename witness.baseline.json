@@ -518,5 +518,110 @@
   "mutation": "&& → ||",
   "snippet": "const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now",
   "reason": "Both branches are wall clocks in milliseconds (performance.now where the runtime has it, Date.now otherwise); the run measures differences between two readings of the same clock, so which one is used changes no verdict, and the tests do not pin wall-clock times."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "const h = get(p, 'heldOut'); if (h && num(h.model) && h.uniform > 0) b.hm.push(h.model / h",
+  "reason": "With uniform 0 the mutant pushes model/0 (Infinity, or NaN when the model loss is 0 too) into hm; the only reader of hm is mean(), which keeps finite numbers only, so heldRatio comes out exactly as it does when the entry is never pushed."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (/[A-Za-z_$]/.test(c)) { let j = i + 1; while (j < text.length && /[\\w$]/.test(text[j])",
+  "reason": "An identifier that ends the text makes the mutant test text[length], which is undefined; /[\\w$]/ tests the string 'undefined' and matches, so j steps once past the end, slice() clamps to the same word, and the outer loop ends at once: the tokens are identical."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (c === \"'\" || c === '\"') { const j = text.indexOf(c, i + 1); if (j < 0) return null; co",
+  "reason": "j comes from text.indexOf(c, i + 1) with i at least 0, so j is either -1 or at least 1; it is never 0, so j < 0 and j <= 0 decide the same way for every input."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "else if (is('p', '[')) { k++; const y = peek(); if (!y) throw 0; let key; if (y.t === 's' ",
+  "reason": "Surviving here is the second branch, y.t === 'n' && numOk → ||: a token reaching it is not a printable short string (the first branch took those), and every string numOk accepts (at most 14 digits and a dot) is also one strOk accepts, so the mutant can only change the outcome for an 'n' token, which it treats the same. Checked by hand on a[b], a['k'], a[1], a['12']: identical output; the first branch's mutant is killed by the a[b] test."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const dir = (p) => { const s = String(p).replace(/^\\.\\//, ''); const k = s.lastIndexOf('/'",
+  "reason": "k is lastIndexOf('/'): -1 when there is no slash, 0 only when the path starts with one. At k = 0 the original returns s.slice(0, 0) and the mutant returns '' directly: both are the empty string, so dir() gives the same answer for every path."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "if (body[i] === \"'\") { const j = body.indexOf(\"'\", i + 1); if (j < 0) { out.push('unclosed",
+  "reason": "j is body.indexOf(\"'\", i + 1) with i at least 0, so it is -1 or at least 1 and never 0: j < 0 and j <= 0 decide the same way for every body."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j",
+  "reason": "The extra pass at i = 0 draws j = floor(rng() * 1) = 0 and swaps a[0] with itself; it consumes one more random number only after every swap is made, so the permutation returned is the same for every input and seed."
+ },
+ {
+  "mutation": "|| → &&",
+  "snippet": "if (!doc || !Array.isArray(doc.train) || !Array.isArray(doc.heldOut) || !doc.schema) retur",
+  "reason": "prepare() is reached only from runReal and runTiny after shuffleOf(doc && doc.train) has returned a non-empty list, so doc is an object and doc.train an array whenever this guard runs: !doc and !Array.isArray(doc.train) are both false, and joining them with && instead of || decides the same way."
+ },
+ {
+  "mutation": ">= → >",
+  "snippet": "if (c[i] >= 0) A[i * Wd + (c[i] >> 5)] |= 1 << (c[i] & 31); else for (let q = 0; q < Wd; q",
+  "reason": "PAD (token 0) leads only to the PAD sink, so every edge group that holds PAD holds PAD alone; at a cell committed to PAD the mutant ORs that group's whole token set into the allowed bits, which is exactly the PAD bit the original sets. A differential fuzzer (1,500 random grammars, commits and seeds) found no output that differs."
+ },
+ {
+  "mutation": ">= → >",
+  "snippet": "grid[i] = c[i] >= 0 ? c[i] : ttok[toff[set] + pick(n, (k) => w[i * V + ttok[toff[set] + k]",
+  "reason": "At a cell committed to PAD the walk back has chosen a group holding PAD, and a group holding PAD holds PAD alone (PAD leads only to the sink), so the mutant's pick inside that one-token set returns PAD, the committed token. Fuzzed on 1,500 random cases: no difference."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let t = 0; t < V; t++) w[i * V + t] = Math.max(w[i * V + t] / s, MIN_W);",
+  "reason": "The extra pass writes w at the next cell's token 0; that cell's own softmax overwrites it before any read when it is open, and a committed cell's weights are never read (its edge weight is 1); past the last cell the write falls outside the array and is dropped. Fuzzed on 3,000 random cases: no difference."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < L; i++) if (c[i] < 0) for (let k = 0; k < nSets; k++) { let x = 0; for",
+  "reason": "Of the four < on this line the fourth (q < toff[k + 1]) is killed by the tests; the first three only add work that is never read: i = L reads c[L] (undefined, not < 0, so nothing runs); c[i] <= 0 also sums a cell committed to PAD, whose sums are never read (a committed cell's edge weight is 1); k = nSets writes 0 into the next cell's first set sum, which is overwritten when that cell is summed or never read when it is committed, and falls outside the array after the last cell. Fuzzed on 1,500 random cases each: no difference."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let s = 0; s < S; s++) B[L * S + s] = final[s];",
+  "reason": "The extra pass writes B[(L+1)*S], one past the end of the Uint8Array; a typed array drops the write."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = L - 1; i >= 0; i--) for (let s = 0; s < S; s++) { let b = 0; for (let g = gof",
+  "reason": "Of the three < on this line, g < goff[s + 1] and c[i] < 0 are killed by the tests; s = S writes into row i + 1's state 0, the start state, which an acyclic automaton never re-enters, so that entry is never read as a live target (past the last row it is final[start], recomputed as 0 for a grammar that cannot be empty). Fuzzed on 3,000 random cases: no difference."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let v = 0; v < S; v++) {",
+  "reason": "v = S reads B and writes alpha at row i + 2's state 0 (the start state, which no edge enters, so the value written is 0 and the row's sum is unchanged); past the last row the write is dropped. Fuzzed on 1,500 random cases: no difference."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let v = 0; v < S; v++) alpha[(i + 1) * S + v] /= sum;",
+  "reason": "v = S divides alpha at row i + 2's start state, which is 0 and stays 0; past the last row the write is dropped. Fuzzed on 1,500 random cases: no difference."
+ },
+ {
+  "mutation": "+ 1 → - 1",
+  "snippet": "for (let v = 0; v < S; v++) alpha[(i + 1) * S + v] /= sum;",
+  "reason": "The mutant normalises row i - 1 instead of row i + 1 at each step, so every row is still divided by one positive constant (two steps later) or left unscaled; every pick compares weights within one row, and a row scaled by one constant keeps every ratio, so the same choices are made. Fuzzed on 3,000 random cases: no difference."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const pick = (n, wt, u) => { let tot = 0; for (let k = 0; k < n; k++) tot += wt(k); let x ",
+  "reason": "Of the two < on this line, the first (the total) is killed by a pinned fuzzer case; the second makes one more pass only when the loop has not already returned, and it always has: x starts at u * tot with u at most 1 - 2^-24 and falls by the same weights that make tot, so it reaches 0 or below by the last one. Fuzzed on 3,000 random cases: no difference."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "const ends = []; for (let v = 0; v < S; v++) if (final[v] && alpha[L * S + v] > 0) ends.pu",
+  "reason": "v = S reads final[S], which is undefined, so no end state is added."
+ },
+ {
+  "mutation": "- 1 → + 1",
+  "snippet": "const { L, V, S, Wd, final, goff, gto, gset, gfrom, rgoff, rgrp, toff, ttok, tbits } = m, ",
+  "reason": "nSets is used only as the stride of the sums table, the same in every write and every read; one more set per cell reads toff past its end, where the inner loop does not run, so that extra slot holds 0 and is never asked for. Fuzzed on 3,000 random cases: no difference."
+ },
+ {
+  "mutation": "- 1 → + 1",
+  "snippet": "const pick = (n, wt, u) => { let tot = 0; for (let k = 0; k < n; k++) tot += wt(k); let x ",
+  "reason": "The fallback after the loop is never reached for n of at least 1 (the loop returns by its last weight, see the < on this line), and n is never 0 here: there is always a live end state, a live incoming edge and a non-empty token set. Fuzzed on 3,000 random cases: no difference."
  }
 ]

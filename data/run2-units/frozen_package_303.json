@@ -1,0 +1,75 @@
+{
+ "id": "package",
+ "seed": 303,
+ "L": 51,
+ "S": 59,
+ "E": 635,
+ "V": 77,
+ "examples": 600,
+ "rejected": 0,
+ "train": {
+  "steps": 400,
+  "seconds": 626.93,
+  "first": 2.6201,
+  "last": 1.1853
+ },
+ "heldOut": {
+  "model": 0.9946,
+  "uniform": 2.472,
+  "cells": 891
+ },
+ "diffusion": {
+  "ms": 13856,
+  "runs": [
+   13856,
+   15227,
+   11530
+  ],
+  "forwards": 8,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.8,
+  "gateRemasks": 2650,
+  "forced": 726
+ },
+ "autoregressive": {
+  "ms": 35501,
+  "runs": [
+   29211,
+   54344,
+   35501
+  ],
+  "forwards": 37,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.8553459119496856
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.2
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "samples": [
+  "{\"name\":\"reva-grid\",\"version\":\"3.8.9\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"start\":\"node index.js\"}}",
+  "{\"name\":\"cills-cli\",\"version\":\"2.1.7\",\"type\":\"commonjs\",\"scripts\":{\"test\":\"jest\",\"start\":\"node index.js\"}}",
+  "{\"name\":\"rede-grid\",\"version\":\"2.9.1\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"start\":\"node index.js\"}}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 2,
+ "unitSeconds": 805,
+ "load": {
+  "before": 100,
+  "waitedSeconds": 0,
+  "after": 73
+ }
+}

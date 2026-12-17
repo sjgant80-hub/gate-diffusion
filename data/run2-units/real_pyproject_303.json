@@ -1,0 +1,93 @@
+{
+ "id": "pyproject",
+ "seed": 303,
+ "L": 69,
+ "S": 71,
+ "E": 1836,
+ "V": 135,
+ "trained": 389,
+ "heldOutN": 83,
+ "gpuDraw": true,
+ "train": {
+  "steps": 400,
+  "seconds": 453.83,
+  "first": 3.6806,
+  "last": 2.0124
+ },
+ "heldOut": {
+  "model": 2.0814,
+  "uniform": 3.3052,
+  "cells": 742
+ },
+ "diffusion": {
+  "ms": 6846,
+  "runs": [
+   8867,
+   6846,
+   6504
+  ],
+  "forwards": 8,
+  "draw": "batch",
+  "drawFallbacks": 0,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.8020833333333334,
+  "gateRemasks": 3698,
+  "forced": 1298
+ },
+ "diffusionCpu": {
+  "ms": 6458,
+  "runs": [
+   7259,
+   6458,
+   5459
+  ],
+  "forwards": 8,
+  "draw": "cpu",
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.7864583333333334
+ },
+ "autoregressive": {
+  "ms": 19354,
+  "runs": [
+   21743,
+   19354,
+   17405
+  ],
+  "forwards": 25,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.828125
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.296875
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "heldOutRule": 1,
+ "samples": [
+  "{\"build-system\":{\"requires\":[\"hatchling\"],\"build-backend\":\"setuptools.build_meta\"},\"project\":{\"name\":\"pymoctassath\",\"dynamic\":[\"version\"],\"requires-python\":\">=3.11\",\"license\":\"BSD-3-Clause\"}}",
+  "{\"build-system\":{\"requires\":[\"setuptools\"],\"build-backend\":\"setuptools.build_meta\"},\"project\":{\"name\":\"pyssareraser\",\"dynamic\":[\"version\"],\"requires-python\":\">=3.11\",\"license\":\"MIT\"}}",
+  "{\"build-system\":{\"requires\":[\"setuptools\"],\"build-backend\":\"setuptools.build_meta\"},\"project\":{\"name\":\"pyseres\",\"dynamic\":[\"version\",\"version\",\"version\"],\"requires-python\":\">=3.11\",\"license\":\"BSD-3-Clause\"}}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 571,
+ "load": {
+  "before": 12,
+  "waitedSeconds": 0,
+  "after": 60
+ }
+}

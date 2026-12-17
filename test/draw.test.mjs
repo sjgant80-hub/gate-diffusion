@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pcg, unif, MIN_W, packMachine, scratchLayout, drawRef } from '../src/draw.mjs';
-import { lit, seq, rep, oneOf, opt, compileGrammar, accepts, sample, detokenize } from '../src/grammar.mjs';
+import { lit, seq, alt, rep, oneOf, opt, compileGrammar, accepts, sample, detokenize } from '../src/grammar.mjs';
 import { mulberry32 } from '../vendor/stitch/kernel.mjs';
 
 const m = compileGrammar(seq([lit('{'), rep(seq([oneOf(['a', 'bb', 'c']), opt(oneOf(['1', '2']))]), 1, 3, ','), lit('}')])).machine;
@@ -87,4 +87,87 @@ test('a seed decides the draw; a dead commit gives null; malformed input gives n
   const neg = new Int32Array(L).fill(-1); neg[2] = -2; assert.equal(drawRef(m, [neg], lg.subarray(0, L * V), 1, [1]), null);
   assert.equal(drawRef(m, 'x', lg, 1, [1]), null); assert.equal(drawRef(m, [null], lg.subarray(0, L * V), 1, [1]), null);
   const frac = Array.from({ length: L }, () => -1); frac[3] = 0.5; assert.equal(drawRef(m, [frac], lg.subarray(0, L * V), 1, [1]), null);
+});
+
+// golden: the reference draw's exact output on six fixed cases (committed PAD cells, a committed middle cell, tied
+// logits, a token set wider than 32, a flat network, three temperatures), recorded from the sealed src/draw.mjs. Any
+// change to the algorithm's arithmetic, its order or its random stream shows here.
+import { readFileSync } from 'node:fs';
+import { chars } from '../src/grammar.mjs';
+test('golden: the reference draw reproduces its sealed output exactly', () => {
+  const G = JSON.parse(readFileSync(new URL('./draw.golden.json', import.meta.url), 'utf8'));
+  const g1 = compileGrammar(seq([lit('{'), rep(seq([oneOf(['a', 'bb', 'c']), opt(oneOf(['1', '2']))]), 1, 3, ','), lit('}')])).machine;
+  const g2 = compileGrammar(seq([lit('<'), chars('abcdefghijklmnopqrstuvwxyz0123456789', 1, 3), opt(seq([lit(':'), oneOf(['x', 'yy'])])), lit('>')])).machine;
+  assert.ok(g2.Wd > 1, 'the wide case needs more than one bitset word');
+  const scen = (name, m, N, temp, seedBase, mkCommit, mkLogit) => {
+    const r = mulberry32(seedBase), commits = Array.from({ length: N }, (_, k) => mkCommit(m, k, r)), logits = Float32Array.from({ length: N * m.L * m.V }, (_, q) => mkLogit(q, r));
+    const res = drawRef(m, commits, logits, temp, Array.from({ length: N }, (_, k) => seedBase * 7 + k));
+    assert.deepEqual(res.map((x) => x && { grid: Array.from(x.grid), conf: Array.from(x.conf), choices: Array.from(x.choices), bad: Array.from(x.bad) }), G[name].res, name);
+    for (let k = 0; k < N; k++) if (res[k]) { assert.ok(accepts(m, res[k].grid), name); commits[k].forEach((t, i) => { if (t >= 0) { assert.equal(res[k].grid[i], t); assert.equal(res[k].choices[i], 1); assert.equal(res[k].conf[i], 1); } }); }
+  };
+  const free = (m) => new Int32Array(m.L).fill(-1);
+  scen('free', g1, 5, 0.7, 11, free, (q, r) => (r() - 0.5) * 6);
+  scen('padTail', g1, 4, 1.3, 12, (m, k) => { const c = free(m); for (let i = m.L - 1 - k; i < m.L; i++) c[i] = 0; return c; }, (q, r) => (r() - 0.5) * 3);
+  scen('mid', g1, 4, 1, 13, (m, k) => { const c = free(m); c[1] = m.tokens.indexOf(['a', 'bb', 'c', 'a'][k]); if (k === 3) c[m.L - 1] = 0; return c; }, (q, r) => (r() - 0.5) * 4);
+  scen('ties', g1, 3, 0.5, 14, free, (q) => (q % 5 === 0 ? 1 : 0));
+  scen('wide', g2, 5, 0.9, 15, (m, k) => { const c = free(m); if (k === 1) c[m.L - 1] = 0; if (k === 2) c[1] = m.tokens.indexOf('z'); return c; }, (q, r) => (r() - 0.5) * 5);
+  scen('flat', g2, 3, 2, 16, free, () => 0);
+});
+
+test('golden: a grammar whose first cell has two edge groups and whose finished states can go on (PAD committed there)', () => {
+  const G = JSON.parse(readFileSync(new URL('./draw.golden.json', import.meta.url), 'utf8'));
+  const g3 = compileGrammar(seq([alt([seq([lit('a'), lit('x')]), seq([lit('b'), oneOf(['y', 'z'])])]), opt(oneOf(['1', '2'])), opt(lit('!'))])).machine;
+  assert.equal(g3.goff[1] - g3.goff[0], 2, 'two edge groups leave the start');
+  const scen = (name, N, temp, seedBase, mkCommit, mkLogit) => {
+    const r = mulberry32(seedBase), commits = Array.from({ length: N }, (_, k) => mkCommit(g3, k, r)), logits = Float32Array.from({ length: N * g3.L * g3.V }, (_, q) => mkLogit(q, r));
+    const res = drawRef(g3, commits, logits, temp, Array.from({ length: N }, (_, k) => seedBase * 7 + k));
+    assert.deepEqual(res.map((x) => x && { grid: Array.from(x.grid), conf: Array.from(x.conf), choices: Array.from(x.choices), bad: Array.from(x.bad) }), G[name].res, name);
+    res.forEach((x, k) => { assert.ok(accepts(g3, x.grid), name); commits[k].forEach((t, i) => { if (t >= 0) assert.equal(x.grid[i], t, `${name} keeps cell ${i}`); }); });
+  };
+  const free = (m) => new Int32Array(m.L).fill(-1);
+  scen('g3free', 8, 0.8, 21, free, (q, r) => (r() - 0.5) * 4);
+  scen('g3pad2', 6, 1, 22, (m) => { const c = free(m); c[2] = 0; return c; }, (q, r) => (r() - 0.5) * 4);
+  scen('g3pad23', 6, 1.2, 23, (m) => { const c = free(m); c[2] = 0; c[3] = 0; return c; }, (q, r) => (r() - 0.5) * 2);
+  scen('g3one', 6, 0.6, 24, (m) => { const c = free(m); c[2] = m.tokens.indexOf('1'); return c; }, (q, r) => (r() - 0.5) * 4);
+  scen('g3b', 6, 1, 25, free, (q, r) => (q % 13 === 2 ? 3 : (r() - 0.5)));
+});
+
+test('golden: two cases a differential fuzzer found, against the sealed reference', () => {
+  const G = JSON.parse(readFileSync(new URL('./draw.golden.json', import.meta.url), 'utf8'));
+  for (const k of ['fuzz95-0', 'fuzz89-0']) {
+    const c = G[k], m = compileGrammar(c.ir).machine;
+    const got = drawRef(m, c.commits.map((x) => Int32Array.from(x)), Float32Array.from(c.logits), c.temp, c.seeds);
+    assert.deepEqual(got.map((x) => x && { grid: Array.from(x.grid), conf: Array.from(x.conf, (v) => Math.fround(v)), choices: Array.from(x.choices), bad: Array.from(x.bad) }), c.want, k);
+    got.forEach((x, r) => { if (x) { assert.ok(accepts(m, x.grid), k); c.commits[r].forEach((t, i) => { if (t >= 0) assert.equal(x.grid[i], t); }); } });
+  }
+});
+
+test('the boundaries of a draw: a uniform exactly on a weight edge takes the earlier choice; a uniform of 0 takes the first live end', () => {
+  assert.equal(unif(9551789, 2), 0.5); assert.equal(unif(5864145, 0x7fffff), 0);
+  // two tokens of exactly equal weight and u = 0.5: the running total lands exactly on 0 after the first, which is taken
+  const two = compileGrammar(oneOf(['x', 'y'])).machine;
+  const [r] = drawRef(two, [new Int32Array(two.L).fill(-1)], new Float32Array(two.L * two.V), 1, [9551789]);
+  assert.equal(two.tokens[r.grid[0]], 'x');
+  // two finished states, one of them (after 'a') only reachable at cell 1; at the end u = 0 must take a state that is live there
+  const ends = compileGrammar(alt([seq([lit('a'), opt(oneOf(['x']))]), seq([oneOf(['b']), oneOf(['c']), opt(oneOf(['y']))])])).machine;
+  const finals = Array.from(ends.final).filter(Boolean).length; assert.ok(finals >= 3, `several finished states (${finals})`);
+  for (let k = 0; k < 3; k++) { const [e] = drawRef(ends, [new Int32Array(ends.L).fill(-1)], Float32Array.from({ length: ends.L * ends.V }, (_, q) => (q % 3) - k), 1, [5864145]); assert.ok(accepts(ends, e.grid), detokenize(ends, e.grid)); }
+});
+
+test('the share of the chosen token is taken over this cell\'s allowed tokens only, also when V is a multiple of 32', () => {
+  const vals = Array.from({ length: 30 }, (_, k) => `t${k}`), g = compileGrammar(seq([oneOf(vals), opt(oneOf(['!']))])).machine;
+  assert.equal(g.V, 32); assert.equal(g.Wd, 1);
+  const lg = new Float32Array(g.L * g.V); lg[1 * g.V + 0] = 1e4;   // the NEXT cell's PAD is favoured past what exp() can hold
+  for (const temp of [0.5, 1]) {
+    const [x] = drawRef(g, [new Int32Array(g.L).fill(-1)], lg, temp, [3]);
+    const allowed = vals.map((v) => g.tokens.indexOf(v)), mx = Math.max(...allowed.map((t) => lg[t] / temp)), s = allowed.reduce((a, t) => a + Math.exp(lg[t] / temp - mx), 0);
+    assert.equal(x.choices[0], 30); assert.ok(Math.abs(x.conf[0] - Math.exp(lg[x.grid[0]] / temp - mx) / s) < 1e-6, `conf ${x.conf[0]}`);
+  }
+});
+
+test('malformed input with lengths that happen to agree is still refused', () => {
+  const lg = new Float32Array(L * V);
+  assert.equal(drawRef(m, 'x', lg, 1, [1]), null, 'commits that are not a list, one seed, logits for one grid');
+  assert.equal(drawRef(null, ['x'], lg, 1, [1]), null);
+  assert.equal(drawRef(m, [new Int32Array(L).fill(-1)], lg, 1, 'x'), null, 'seeds that are not a list');
 });

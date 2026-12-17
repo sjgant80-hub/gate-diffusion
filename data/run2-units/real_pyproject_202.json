@@ -1,0 +1,93 @@
+{
+ "id": "pyproject",
+ "seed": 202,
+ "L": 69,
+ "S": 71,
+ "E": 1836,
+ "V": 135,
+ "trained": 389,
+ "heldOutN": 83,
+ "gpuDraw": true,
+ "train": {
+  "steps": 400,
+  "seconds": 351.1,
+  "first": 3.4624,
+  "last": 2.0644
+ },
+ "heldOut": {
+  "model": 2.1514,
+  "uniform": 3.3991,
+  "cells": 774
+ },
+ "diffusion": {
+  "ms": 4339,
+  "runs": [
+   4339,
+   5381,
+   3668
+  ],
+  "forwards": 8,
+  "draw": "batch",
+  "drawFallbacks": 0,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.6302083333333334,
+  "gateRemasks": 2099,
+  "forced": 1351
+ },
+ "diffusionCpu": {
+  "ms": 4328,
+  "runs": [
+   4328,
+   5009,
+   1598
+  ],
+  "forwards": 8,
+  "draw": "cpu",
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.984375
+ },
+ "autoregressive": {
+  "ms": 9407,
+  "runs": [
+   9407,
+   11990,
+   6224
+  ],
+  "forwards": 19,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.9427083333333334
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.390625
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "heldOutRule": 1,
+ "samples": [
+  "{\"build-system\":{\"requires\":[\"hatchling\"],\"build-backend\":\"hatchling.build\"},\"project\":{\"name\":\"pyabeoss\",\"dynamic\":[\"version\"],\"requires-python\":\">=3.10\",\"license\":\"MIT\"}}",
+  "{\"build-system\":{\"requires\":[\"hatchling\"],\"build-backend\":\"setuptools.build_meta\"},\"project\":{\"name\":\"pymmon-llt\",\"version\":\"0.10\",\"requires-python\":\">=3.9\"}}",
+  "{\"build-system\":{\"requires\":[\"hatchling\"],\"build-backend\":\"setuptools.build_meta\"},\"project\":{\"name\":\"parsoe-son\",\"version\":\"0.0\",\"requires-python\":\">=3.10\",\"license\":\"MIT\"}}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 413,
+ "load": {
+  "before": 27,
+  "waitedSeconds": 0,
+  "after": 49
+ }
+}

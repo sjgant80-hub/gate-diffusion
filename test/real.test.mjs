@@ -93,3 +93,11 @@ test('the sealed corpora: every record fits its schema, passes the judge, and th
     assert.ok(realRuleRate(id, d.train) >= 0.85, `${id}: real data follows its regularities (${realRuleRate(id, d.train)})`);
   }
 });
+
+test('rules on what is not an object, and rates on what is not a list', () => {
+  for (const t of ['5', '"s"', '[1]', 'true', 'null']) { assert.deepEqual(rulesPyproject(t), [0, 0], t); assert.deepEqual(rulesNpm(t), [0, 0], t); assert.deepEqual(rulesCompose(t), [0, 0], t); }
+  assert.deepEqual(rulesNpm(J({ scripts: { test: 'mocha' }, devDependencies: 'x' })), [0, 1], 'a devDependencies that is not an object counts as empty');
+  assert.deepEqual(rulesNpm(J({ scripts: { test: 'tap' }, devDependencies: null })), [0, 1]);
+  assert.deepEqual(rulesNpm(J({ scripts: null, main: 'a.js', types: 'a.d.ts' })), [1, 1]);
+  assert.equal(realRuleRate('npm', 5), null); assert.equal(realRuleRate('npm', null), null); assert.equal(realRuleRate('npm', 'x'), null);
+});

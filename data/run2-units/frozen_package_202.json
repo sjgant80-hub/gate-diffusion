@@ -1,0 +1,75 @@
+{
+ "id": "package",
+ "seed": 202,
+ "L": 51,
+ "S": 59,
+ "E": 635,
+ "V": 77,
+ "examples": 600,
+ "rejected": 0,
+ "train": {
+  "steps": 400,
+  "seconds": 492.68,
+  "first": 2.6461,
+  "last": 1.1608
+ },
+ "heldOut": {
+  "model": 0.8992,
+  "uniform": 2.4908,
+  "cells": 901
+ },
+ "diffusion": {
+  "ms": 4252,
+  "runs": [
+   4246,
+   4252,
+   4737
+  ],
+  "forwards": 8,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.8512820512820513,
+  "gateRemasks": 3008,
+  "forced": 638
+ },
+ "autoregressive": {
+  "ms": 20551,
+  "runs": [
+   19273,
+   20551,
+   21843
+  ],
+  "forwards": 39,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.827027027027027
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.28
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "samples": [
+  "{\"name\":\"fuht--lib\",\"version\":\"0.6.7\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"start\":\"node src/server.js\"},\"dependencies\":{\"express\":\"^5.1.0\"}}",
+  "{\"name\":\"aime--lli\",\"version\":\"1.7.5\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"build\":\"esbuild src/index.js\"}}",
+  "{\"name\":\"nume--llb\",\"version\":\"3.1.8\",\"type\":\"module\",\"scripts\":{\"test\":\"node --test\",\"start\":\"node src/server.js\"},\"dependencies\":{\"express\":\"^5.1.0\"}}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 2,
+ "unitSeconds": 584,
+ "load": {
+  "before": 100,
+  "waitedSeconds": 0,
+  "after": 100
+ }
+}

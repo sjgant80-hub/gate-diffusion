@@ -12,9 +12,9 @@
 //   node scripts/headless.mjs units2                 ROUND 2's sealed run, the same way: the real presets on every seed,
 //                                                    the round-2 stranger sets, the tiny-pool ablation, round 1's frozen
 //                                                    presets (data/run2-units/ → data/run2.json). Before each unit the
-//                                                    machine's CPU load is sampled (5 readings over 10 s); a timed unit
-//                                                    waits, up to 30 min, for it to be quiet (≤ PROTOCOL2.quietLoad %),
-//                                                    and the load it ran under is written into its record.
+//                                                    machine's CPU load is sampled (5 readings over 10 s): when it is quiet
+//                                                    (≤ PROTOCOL2.quietLoad %) a timed real unit runs, otherwise an untimed
+//                                                    one; the load each unit started under is written into its record.
 // Served by scripts/record-serve.mjs on 127.0.0.1:8818.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -34,7 +34,7 @@ async function launch(url) {
   const profile = mkdtempSync(join(tmpdir(), 'gd-headless-'));
   const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, '--remote-debugging-address=127.0.0.1', `--user-data-dir=${profile}`, '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
   let target = null;
-  for (let k = 0; k < 60 && !target; k++) { await sleep(500); try { const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); target = list.find((t) => t.type === 'page'); } catch { /* not up yet */ } }
+  for (let k = 0; k < 240 && !target; k++) { await sleep(500); try { const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); target = list.find((t) => t.type === 'page'); } catch { /* not up yet */ } }
   if (!target) { chrome.kill(); throw new Error('Chrome did not open its debugging port'); }
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
@@ -65,13 +65,26 @@ async function quiet(limit, maxMin) {
 if (mode === 'units2') {
   const P = PROTOCOL2, only = expr ? expr.split(',') : null;
   const keys = [...P.presets.flatMap((id) => P.seeds.map((s) => `real_${id}_${s}`)), ...P.strangers.map((n) => `stranger2_${n}`), ...P.presets.map((id) => `tiny_${id}`), ...P.frozen.presets.flatMap((id) => P.frozen.seeds.map((s) => `frozen_${id}_${s}`))];
+  // the untimed units first; the timed real units last, each waiting (up to QUIET_WAIT_MIN, default 6 h) for a quiet machine
+  const order = [...keys.filter((k) => !k.startsWith('real_')), ...keys.filter((k) => k.startsWith('real_'))], WAIT = Number(process.env.QUIET_WAIT_MIN || 360);
   const file = (k) => `data/run2-units/${k}.json`, t0 = Date.now();
-  for (const key of keys) {
-    if (only && !only.includes(key)) continue;
-    if (existsSync(file(key))) { console.log(`${key}: on file`); continue; }
+  // the scheduler: while the machine is quiet, a timed real unit; while it is not, an untimed unit; with only timed units
+  // left and a loud machine, wait (up to WAIT minutes, then run and record the load as it was)
+  const pending = order.filter((k) => (!only || only.includes(k)) && !existsSync(file(k)));
+  for (const k of order) if (existsSync(file(k)) && (!only || only.includes(k))) console.log(`${k}: on file`);
+  let waitedSince = Date.now();
+  while (pending.length) {
+    const l = loadNow(), quietNow = l !== null && l <= P.quietLoad;
+    let key = quietNow ? pending.find((k) => k.startsWith('real_')) || pending[0] : pending.find((k) => !k.startsWith('real_'));
+    if (!key) {
+      if (Date.now() - waitedSince < WAIT * 60000) { console.log(`  machine at ${l}% CPU: waiting for ≤ ${P.quietLoad}% to run a timed unit`); await sleep(30000); continue; }
+      key = pending[0];
+    }
+    waitedSince = Date.now();
+    pending.splice(pending.indexOf(key), 1);
     let done = false;
     for (let attempt = 1; attempt <= 2 && !done; attempt++) {
-      const load = await quiet(P.quietLoad, key.startsWith('real_') ? 30 : 0), t = Date.now(); let b = null;
+      const load = { before: attempt === 1 ? l : loadNow(), waitedSeconds: 0 }, t = Date.now(); let b = null;
       try {
         b = await launch(BASE + '?seal=1');
         const be = await b.evaluate('JSON.stringify({ name: window.__build.S.be && window.__build.S.be.name, draw: window.__build.S.be && window.__build.S.be.drawCheck })');

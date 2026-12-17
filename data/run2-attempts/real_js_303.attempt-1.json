@@ -1,0 +1,17 @@
+{
+ "id": "js",
+ "seed": 303,
+ "error": "Failed to execute 'mapAsync' on 'GPUBuffer': Device was lost before MapAsync completed.",
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 257,
+ "load": {
+  "before": 32,
+  "waitedSeconds": 0,
+  "after": 71
+ }
+}

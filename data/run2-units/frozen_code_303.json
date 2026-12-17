@@ -1,0 +1,75 @@
+{
+ "id": "code",
+ "seed": 303,
+ "L": 59,
+ "S": 1034,
+ "E": 63768,
+ "V": 75,
+ "examples": 600,
+ "rejected": 0,
+ "train": {
+  "steps": 400,
+  "seconds": 226.85,
+  "first": 4.1482,
+  "last": 1.4416
+ },
+ "heldOut": {
+  "model": 1.0146,
+  "uniform": 3.7106,
+  "cells": 1517
+ },
+ "diffusion": {
+  "ms": 2155,
+  "runs": [
+   1989,
+   2155,
+   2862
+  ],
+  "forwards": 8,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.10144927536231885,
+  "gateRemasks": 4095,
+  "forced": 595
+ },
+ "autoregressive": {
+  "ms": 6823,
+  "runs": [
+   5927,
+   7491,
+   6823
+  ],
+  "forwards": 36,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.45652173913043476
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 1,
+ "samples": [
+  "function timesTae(y, y) {\n  var restot = n * 14;\n  return ne;\n}",
+  "function tivToStep(b) {\n  var rexsur = n - 43;\n  return res;\n}",
+  "function simesFrep(ua, v) {\n  var aout = n - 60;\n  return re;\n}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 264,
+ "load": {
+  "before": 92,
+  "waitedSeconds": 0,
+  "after": 79
+ }
+}

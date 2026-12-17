@@ -1,0 +1,17 @@
+{
+ "id": "js",
+ "seed": 101,
+ "error": "Array buffer allocation failed",
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 2,
+ "unitSeconds": 535,
+ "load": {
+  "before": 60,
+  "waitedSeconds": 0,
+  "after": 41
+ }
+}

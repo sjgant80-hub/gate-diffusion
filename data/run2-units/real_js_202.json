@@ -1,0 +1,93 @@
+{
+ "id": "js",
+ "seed": 202,
+ "L": 114,
+ "S": 137,
+ "E": 49802,
+ "V": 1365,
+ "trained": 901,
+ "heldOutN": 200,
+ "gpuDraw": true,
+ "train": {
+  "steps": 400,
+  "seconds": 446.58,
+  "first": 5.5581,
+  "last": 2.1619
+ },
+ "heldOut": {
+  "model": 3.2646,
+  "uniform": 4.9915,
+  "cells": 938
+ },
+ "diffusion": {
+  "ms": 7058,
+  "runs": [
+   7058,
+   6436,
+   9270
+  ],
+  "forwards": 8,
+  "draw": "batch",
+  "drawFallbacks": 0,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.23958333333333334,
+  "gateRemasks": 739,
+  "forced": 3168
+ },
+ "diffusionCpu": {
+  "ms": 7444,
+  "runs": [
+   7444,
+   7344,
+   11096
+  ],
+  "forwards": 8,
+  "draw": "cpu",
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.11458333333333333
+ },
+ "autoregressive": {
+  "ms": 12981,
+  "runs": [
+   9077,
+   12981,
+   15476
+  ],
+  "forwards": 14,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.746031746031746
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.1523809523809524
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 0.9734513274336283,
+ "heldOutRule": 0.9608938547486033,
+ "samples": [
+  "function isNonEmptyArray(value) {\n  return t;\n}",
+  "function createChalk(value) {\n  return t;\n}",
+  "function a(value) {\n  return t;\n}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 559,
+ "load": {
+  "before": 33,
+  "waitedSeconds": 0,
+  "after": 73
+ }
+}

@@ -14,16 +14,44 @@ const f2 = (x) => (typeof x === 'number' ? x.toFixed(2) : '—');
 
 // ---- the sealed record: receipts, the claim stack, the per-preset table (baked into the HTML too) ----------------------
 function render() {
-  S.verdicts = CLAIMS.verdicts(S.run);
-  const rc = CLAIMS.receipts(S.run);
-  $('receipts').innerHTML = rc.length ? rc.map((r, i) => `<div class="stat reveal"><div class="n"><span class="${i === 0 ? 'bad' : 'was'}">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
-  $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
-  $('perPreset').innerHTML = table(S.run);
-  $('trace').innerHTML = traceHtml(S.run);
-  binds(S.run);
-  const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
-  $('facet').innerHTML = S.run ? `${n(true)} claims passed · ${n(false)} failed and kept · point at a face` : 'Sealing now · the gold faces are its claims';
-  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
+  // round 2 leads (real corpora, the GPU draw); round 1's record stays on the page, below
+  const r2 = S.run2 && Array.isArray(S.run2.presets) && S.run2.presets.length ? S.run2 : null;
+  S.verdicts = r2 ? CLAIMS2.verdicts2(r2) : CLAIMS.verdicts(S.run); S.verdicts1 = CLAIMS.verdicts(S.run);
+  const rc = r2 ? CLAIMS2.receipts2(r2) : CLAIMS.receipts(S.run), src = r2 ? 'data/run2.json' : 'data/run.json';
+  $('receipts').innerHTML = rc.length ? rc.map((r, i) => `<div class="stat reveal"><div class="n"><span class="${i === 0 ? 'bad' : 'was'}">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(String(r.now).replace(/^\+-/, '−'))}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="${src}">receipt: the recorded run ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">Round 2's sealed run. ${SEALING}</div></div>`;
+  const stack = (vs) => vs.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  $('claimStack').innerHTML = stack(S.verdicts);
+  $('claimStack1').innerHTML = stack(S.verdicts1);
+  $('perPreset').innerHTML = r2 ? table2(r2) : `<p class="dim">Round 2, every real preset on every seed, in one table: ${SEALING}</p>`;
+  $('perPreset1').innerHTML = table(S.run);
+  $('ablation').innerHTML = ablationHtml(r2);
+  $('trace').innerHTML = traceHtml(r2, S.run);
+  binds(r2);
+  const n = (vs, p) => vs.filter((v) => v.pass === p).length;
+  $('facet').innerHTML = r2 ? `Round 2: ${n(S.verdicts, true)} claims passed · ${n(S.verdicts, false)} failed and kept · point at a face` : 'Round 2 sealing now · the gold faces are its claims';
+  const faces = [...S.verdicts, ...S.verdicts1];
+  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (faces[i] ? (faces[i].pass === true ? 1 : faces[i].pass === false ? 3 : 2) : 0)));
+}
+const NAMES = { npm: 'package.json (npm)', pyproject: 'pyproject.toml (PyPI)', compose: 'compose service', js: 'JavaScript function', package: 'package.json', service: 'service config', code: 'JS function', dotcube: 'dot-cube block' };
+const okc = (x, bar) => (typeof x === 'number' && x >= bar ? 'pass' : 'fail');
+// round 2: the real presets over three sealed seeds, then the round-2 stranger sets
+function table2(run) {
+  const s = CLAIMS2.summary2(run);
+  const rows = Object.entries(s.byPreset).map(([k, b]) => {
+    const ps = run.presets.filter((p) => p.id === k && !p.error), sum = (f) => ps.reduce((a, p) => a + f(p), 0);
+    return `<tr><th scope="row">${esc(NAMES[k] || k)}</th><td>${ps[0] ? ps[0].L : '—'}</td><td>${ps[0] ? ps[0].trained.toLocaleString() : '—'}</td><td class="${okc(b.speedup, 4)}">${f2(b.speedup)}×</td><td>${f2(b.speedupCpu)}×</td><td>${(b.dF / b.seeds).toFixed(0)} vs ${(b.arF / b.seeds).toFixed(0)}</td><td class="fail">${b.netValid}/${b.netN}</td><td class="pass">${sum((p) => p.diffusion.valid + p.diffusionCpu.valid + p.autoregressive.valid + p.gateOnly.valid)}/${sum((p) => p.diffusion.n + p.diffusionCpu.n + p.autoregressive.n + p.gateOnly.n)}</td><td class="${okc(b.lift, 0.2)}">${f2(b.ruleModel)} vs ${f2(b.ruleGate)} <span class="dim">(real ${f2(b.ruleData)})</span></td><td>×${f2(b.heldRatio)}</td><td>${pct(b.novelty)}</td></tr>`;
+  });
+  const st = (run.strangers || []).map((x) => x.error ? `<tr><th scope="row">${esc(x.name)}</th><td colspan="10" class="fail">${esc(x.error)}</td></tr>` : `<tr><th scope="row">stranger · ${esc(x.name)}${x.inferred ? ' (no schema)' : ''}</th><td>${x.L}</td><td>${x.examples - 100}</td><td colspan="3">${x.train.seconds} s · ${x.train.steps} steps</td><td>—</td><td class="${x.diffusion.valid === x.diffusion.n ? 'pass' : 'fail'}">${x.diffusion.valid}/${x.diffusion.n}</td><td>—</td><td class="${x.heldOut.model / x.heldOut.uniform <= 0.75 ? 'pass' : 'fail'}">×${f2(x.heldOut.model / x.heldOut.uniform)}</td><td>${x.diffusion.novel}/${x.diffusion.n}</td></tr>`);
+  return `<div class="tablewrap"><table><caption>Round 2: every real preset over 3 sealed seeds, then the 3 round-2 stranger sets · ${esc(run.backend)} · CPU load ≤ ${esc(s.maxLoad)}% before every timed unit</caption><thead><tr><th scope="col">Schema</th><th scope="col">Cells</th><th scope="col">Trained on (real)</th><th scope="col">Speed-up, GPU draw</th><th scope="col">Speed-up, CPU draw</th><th scope="col">Network calls</th><th scope="col">Network alone valid</th><th scope="col">Gated valid</th><th scope="col">Regularities: model vs gate alone</th><th scope="col">Held-out loss vs gate alone</th><th scope="col">New</th></tr></thead><tbody>${rows.join('')}${st.join('')}</tbody></table></div>`;
+}
+// the ablation, one piece at a time
+function ablationHtml(run) {
+  if (!run) return `<p class="dim">The ablation is worked out from round 2's record: ${SEALING}</p>`;
+  const a = CLAIMS2.ablation2(run), c = a.filter((x) => x.piece === 'corpus'), d = a.filter((x) => x.piece === 'draw'), f = a.filter((x) => x.piece === 'frozen');
+  const sec = (ms) => `${(ms / 1000).toFixed(2)} s`;
+  return `<div class="tablewrap"><table><caption>The corpus: the same schema, network and budget, trained on the real corpus or on a tiny pool of 40 real examples (round 1's condition), seed 101 for the pool</caption><thead><tr><th scope="col">Schema</th><th scope="col">Lift over the gate alone: real corpus</th><th scope="col">Tiny pool</th><th scope="col">New: real</th><th scope="col">Tiny</th><th scope="col">Held-out loss vs gate alone: real</th><th scope="col">Tiny</th></tr></thead><tbody>${c.map((x) => `<tr><th scope="row">${esc(NAMES[x.preset] || x.preset)}</th><td class="${okc(x.real.lift, 0.2)}">${f2(x.real.lift)}</td><td class="${okc(x.tiny.lift, 0.2)}">${f2(x.tiny.lift)}</td><td>${pct(x.real.novelty)}</td><td>${pct(x.tiny.novelty)}</td><td>×${f2(x.real.heldRatio)}</td><td>×${f2(x.tiny.heldRatio)}</td></tr>`).join('')}</tbody></table></div>
+<div class="tablewrap"><table><caption>The draw: the same network, the same gate, the same unit; the lattice draw on the graphics chip or on the CPU (medians per mint of 32, mean over seeds)</caption><thead><tr><th scope="col">Schema</th><th scope="col">Left to right</th><th scope="col">Diffusion, GPU draw</th><th scope="col">Diffusion, CPU draw</th><th scope="col">Speed-up, GPU draw</th><th scope="col">Speed-up, CPU draw</th></tr></thead><tbody>${d.map((x) => `<tr><th scope="row">${esc(NAMES[x.preset] || x.preset)}</th><td>${sec(x.arMs)}</td><td>${sec(x.dMs)}</td><td>${sec(x.cMs)}</td><td class="${okc(x.gpu, 4)}">${f2(x.gpu)}×</td><td class="${okc(x.cpu, 4)}">${f2(x.cpu)}×</td></tr>`).join('')}</tbody></table></div>
+<div class="tablewrap"><table><caption>Round 1's synthetic presets again, frozen (round 1's protocol, three seeds), now with the GPU draw: the secondary check</caption><thead><tr><th scope="col">Schema</th><th scope="col">Speed-up</th><th scope="col">Lift over the gate alone</th><th scope="col">New</th></tr></thead><tbody>${f.map((x) => `<tr><th scope="row">${esc(NAMES[x.preset] || x.preset)}</th><td class="${okc(x.speedup, 4)}">${f2(x.speedup)}×</td><td class="${okc(x.lift, 0.2)}">${f2(x.lift)}</td><td>${pct(x.novelty)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function table(run) {
   if (!run || !Array.isArray(run.presets) || !run.presets.length) return `<p class="dim">Every preset, every seed, in one table: ${SEALING}</p>`;
@@ -38,16 +66,22 @@ function table(run) {
 }
 // numbers inside the expanders, read from the record (never typed by hand)
 function binds(run) {
-  const s = CLAIMS.summary(run), set = (k, v) => { for (const e of document.querySelectorAll(`[data-bind="${k}"]`)) e.textContent = v; };
-  set('minted', s.minted ? String(s.minted) : 'every');
+  const s = CLAIMS2.summary2(run), s1 = CLAIMS.summary(S.run), set = (k, v) => { for (const e of document.querySelectorAll(`[data-bind="${k}"]`)) e.textContent = v; };
+  set('minted', s.minted ? s.minted.toLocaleString() : 'every');
   set('failures', s.minted ? String(s.failures) : '0');
   set('novelty', typeof s.novelty === 'number' ? pct(s.novelty) : 'its novelty');
   set('speedup', typeof s.speedup === 'number' ? `${s.speedup.toFixed(1)}×` : 'the measured factor');
+  set('speedupCpu', typeof s.speedupCpu === 'number' ? `${s.speedupCpu.toFixed(1)}×` : 'the CPU-draw factor');
+  set('maxLoad', typeof s.maxLoad === 'number' ? `${s.maxLoad}%` : 'the recorded load');
+  set('fallbacks', typeof s.fallbacks === 'number' ? `${s.fallbacks} of them` : 'them');
+  set('speedup1', typeof s1.speedup === 'number' ? `${s1.speedup.toFixed(2)}×` : 'round 1\'s factor');
+  const lifts = Object.entries(s.byPreset).map(([k, b]) => `${NAMES[k] || k} ${typeof b.lift === 'number' ? (b.lift >= 0 ? '+' : '') + b.lift.toFixed(2) : '—'}`);
+  set('lifts', lifts.length ? lifts.join(', ') : 'each preset\'s lift');
 }
 // one real grid from the sealed run, step by step: masked cells as ▒, padding left out
-function traceHtml(run) {
-  const p = run && Array.isArray(run.presets) ? run.presets.find((x) => x && x.id === 'service' && x.trace) : null;
-  if (!p) return `The service-config preset's first sealed seed is drawn here once the run is on file. ${SEALING}`;
+function traceHtml(run, run1) {
+  const p = (run && Array.isArray(run.presets) ? run.presets.find((x) => x && x.id === 'compose' && x.trace) : null) || (run1 && Array.isArray(run1.presets) ? run1.presets.find((x) => x && x.id === 'service' && x.trace) : null);
+  if (!p) return `The compose preset's first sealed seed is drawn here once round 2 is on file. ${SEALING}`;
   const tok = p.trace.tokens, line = (g) => g.map((t) => (t < 0 ? '▒' : t === 0 ? '' : tok[t])).join('');
   return p.trace.steps.map((st) => `<b>step ${st.step}</b> · ${st.gate} proposal${st.gate === 1 ? '' : 's'} re-masked by the gate\n${esc(line(st.grid))}`).join('\n\n');
 }
@@ -312,6 +346,7 @@ async function sealUnit2(key) {
 const ready = (async () => {
   const published = await getJSON('data/published.json');
   S.run = published && published.run ? await getJSON('data/run.json') : null;   // asked for only when it is on file
+  S.run2 = published && published.run2 ? await getJSON('data/run2.json') : null;
   render();
   $('rejudge').addEventListener('click', rejudge);
   $('rerun').addEventListener('click', rerun);

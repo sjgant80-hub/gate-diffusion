@@ -15,6 +15,11 @@ export const GATED = [
   ['src/presets.mjs', ['test/presets.test.mjs']],
   ['src/protocol.mjs', ['test/protocol.test.mjs']],
   ['src/claims.mjs', ['test/claims.test.mjs']],
+  ['src/jsfn.mjs', ['test/jsfn.test.mjs']],
+  ['src/draw.mjs', ['test/draw.test.mjs']],
+  ['src/real.mjs', ['test/real.test.mjs']],
+  ['src/protocol2.mjs', ['test/protocol2.test.mjs']],
+  ['src/claims2.mjs', ['test/claims2.test.mjs']],
   ['genome/cell.mjs', ['test/page.test.mjs']],
 ];
 export const NOTHING_TO_MUTATE = {
@@ -22,7 +27,7 @@ export const NOTHING_TO_MUTATE = {
   'vendor/house/**': 'the house kit and its ship gate, byte for byte; gated in house-standard',
   'vendor/stitch/nn.mjs, kernel.mjs': "platonic-stitch's training engine, byte for byte (pinned by SHA-256 in test/vendor.test.mjs); mutation-gated CLEAN in platonic-stitch (nn 43/43, kernel 146/146)",
   'vendor/femto/validate.mjs': "femto-cube's exact config validator, byte for byte (pinned by SHA-256 in test/vendor.test.mjs); mutation-gated CLEAN in femto-cube (19/19)",
-  'page/gpu.mjs': 'the WebGPU gemm: it runs only where a browser has WebGPU, so no Node test can execute it; it refuses to start unless it matches the CPU product in all four transpose modes on load',
+  'page/gpu.mjs': 'the WebGPU gemm and lattice draw: they run only where a browser has WebGPU, so no Node test can execute them; the gemm refuses to start unless it matches the CPU product in all four transpose modes, and the draw is not used unless it reproduces the reference draw (src/draw.mjs, mutation-gated) on a test grammar, on load; every grid the draw returns is re-checked by the gate on the CPU (src/diffuse.mjs)',
   'vendor/light/**': 'LIGHT (pinned by SHA-256 in vendor/light/SOURCE.json, held by test/light.test.mjs) and its store shim, byte for byte; the shim is mutation-gated in house-standard, the codec in konomi-tongue',
 };
 

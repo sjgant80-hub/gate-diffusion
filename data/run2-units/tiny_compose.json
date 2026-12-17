@@ -1,0 +1,45 @@
+{
+ "id": "compose",
+ "seed": 101,
+ "tiny": true,
+ "trained": 40,
+ "heldOutN": 200,
+ "train": {
+  "steps": 400,
+  "seconds": 259.4,
+  "last": 1.1095
+ },
+ "heldOut": {
+  "model": 2.0201,
+  "uniform": 3.1664,
+  "cells": 2136
+ },
+ "diffusion": {
+  "n": 32,
+  "valid": 32,
+  "novel": 30,
+  "rule": 0.7567567567567568
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.03488372093023256
+ },
+ "samples": [
+  "{\"image\":\"elasticsearch:8.12n0\",\"environment\":[\"ES_JAVA_OPTS\"]}",
+  "{\"image\":\"postgres:1a\",\"restart\":\"always\",\"ports\":[\"548:144\"]}",
+  "{\"image\":\"elasticsearch:8.1a.0\",\"environment\":[\"ES_JAVA_OPTS\"]}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 272,
+ "load": {
+  "before": 44,
+  "waitedSeconds": 0,
+  "after": 27
+ }
+}

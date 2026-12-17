@@ -1,0 +1,93 @@
+{
+ "id": "js",
+ "seed": 303,
+ "L": 114,
+ "S": 137,
+ "E": 49802,
+ "V": 1365,
+ "trained": 901,
+ "heldOutN": 200,
+ "gpuDraw": true,
+ "train": {
+  "steps": 400,
+  "seconds": 581.97,
+  "first": 6.2188,
+  "last": 2.2117
+ },
+ "heldOut": {
+  "model": 3.4775,
+  "uniform": 5.2921,
+  "cells": 940
+ },
+ "diffusion": {
+  "ms": 3683,
+  "runs": [
+   3683,
+   4649,
+   3667
+  ],
+  "forwards": 8,
+  "draw": "batch",
+  "drawFallbacks": 0,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.5104166666666666,
+  "gateRemasks": 894,
+  "forced": 3137
+ },
+ "diffusionCpu": {
+  "ms": 4698,
+  "runs": [
+   4698,
+   4507,
+   4777
+  ],
+  "forwards": 8,
+  "draw": "cpu",
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.052083333333333336
+ },
+ "autoregressive": {
+  "ms": 6488,
+  "runs": [
+   6488,
+   6294,
+   6911
+  ],
+  "forwards": 14,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.7142857142857143
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.15254237288135594
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 0.9734513274336283,
+ "heldOutRule": 0.9608938547486033,
+ "samples": [
+  "function u(params) {\n  return core.ZodKSUID(params);\n}",
+  "function date(params) {\n  return core.definition(exports);\n}",
+  "function get(e) {\n  return core.WebSocketSubject(exports);\n}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 647,
+ "load": {
+  "before": 3,
+  "waitedSeconds": 0,
+  "after": 22
+ }
+}

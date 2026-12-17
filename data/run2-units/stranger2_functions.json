@@ -1,0 +1,45 @@
+{
+ "name": "functions",
+ "kind": "jsfn",
+ "inferred": false,
+ "L": 114,
+ "S": 137,
+ "V": 1132,
+ "examples": 400,
+ "rejected": 0,
+ "train": {
+  "steps": 48,
+  "seconds": 60.13,
+  "first": 7.0235,
+  "last": 3.5069
+ },
+ "heldOut": {
+  "model": 4.4026,
+  "uniform": 5.2592,
+  "cells": 522
+ },
+ "diffusion": {
+  "ms": 3533,
+  "n": 32,
+  "valid": 32,
+  "novel": 32
+ },
+ "wallSeconds": 65.21,
+ "samples": [
+  "function test() {\n  return x.canonicalize && ts._json.ts;\n}",
+  "function test() {\n  return node.ts || (node.isCommentNode);\n}",
+  "function get(ts) {\n  return node(codec, ts.htmlAttribute);\n}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 73,
+ "load": {
+  "before": 69,
+  "waitedSeconds": 0,
+  "after": 33
+ }
+}

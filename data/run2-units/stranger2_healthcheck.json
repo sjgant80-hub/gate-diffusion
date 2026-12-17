@@ -1,0 +1,45 @@
+{
+ "name": "healthcheck",
+ "kind": "json",
+ "inferred": false,
+ "L": 101,
+ "S": 105,
+ "V": 89,
+ "examples": 400,
+ "rejected": 0,
+ "train": {
+  "steps": 81,
+  "seconds": 60.3,
+  "first": 3.8517,
+  "last": 2.5894
+ },
+ "heldOut": {
+  "model": 2.3102,
+  "uniform": 3.8385,
+  "cells": 1392
+ },
+ "diffusion": {
+  "ms": 1952,
+  "n": 32,
+  "valid": 32,
+  "novel": 32
+ },
+ "wallSeconds": 63.21,
+ "samples": [
+  "{\"test\":[\"CMD\",\"hecehechechoche\",\"heh\",\"he\"]}",
+  "{\"test\":[\"CMD\",\"hech\",\"hecheheh\",\"hehehect\"]}",
+  "{\"test\":[\"CMD\",\"heathhech\",\"eeeach\",\"heceh\"]}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 70,
+ "load": {
+  "before": 83,
+  "waitedSeconds": 10,
+  "after": 44
+ }
+}

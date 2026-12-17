@@ -1,0 +1,45 @@
+{
+ "id": "pyproject",
+ "seed": 101,
+ "tiny": true,
+ "trained": 40,
+ "heldOutN": 83,
+ "train": {
+  "steps": 400,
+  "seconds": 273.41,
+  "last": 1.1159
+ },
+ "heldOut": {
+  "model": 3.4601,
+  "uniform": 3.3897,
+  "cells": 779
+ },
+ "diffusion": {
+  "n": 32,
+  "valid": 32,
+  "novel": 32,
+  "rule": 0.984375
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.453125
+ },
+ "samples": [
+  "{\"build-system\":{\"requires\":[\"setuptools>=77\"],\"build-backend\":\"setuptools.build_meta\"},\"project\":{\"name\":\"pyonchoh\",\"dynamic\":[\"version\"],\"requires-python\":\">=3.11\",\"license\":\"MIT\"}}",
+  "{\"build-system\":{\"requires\":[\"setuptools>=77\"],\"build-backend\":\"setuptools.build_meta\"},\"project\":{\"name\":\"hosacaoh\",\"dynamic\":[\"version\"],\"requires-python\":\">=3.11\",\"license\":\"MIT\"}}",
+  "{\"build-system\":{\"requires\":[\"setuptools>=77\"],\"build-backend\":\"setuptools.build_meta\"},\"project\":{\"name\":\"pylndoos\",\"dynamic\":[\"version\"],\"requires-python\":\">=3.11\",\"license\":\"MIT\"}}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 288,
+ "load": {
+  "before": 61,
+  "waitedSeconds": 0,
+  "after": 76
+ }
+}

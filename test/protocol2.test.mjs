@@ -69,3 +69,26 @@ test('runTiny: the same schema, the same budget, 40 real examples', async () => 
   const d = await runTiny(be, 'compose', doc, FAST); eq(d.trained, doc.train.length < 40 ? doc.train.length : 40);
   const s = await runTiny(be, 'compose', doc, { ...FAST, tinySeed: 7, tinyPool: 3 }); eq(s.seed, 7);
 });
+
+// golden: a whole unit's record (every number but wall-clock), recorded from the sealed code: each mode's seed shows here
+import { readFileSync } from 'node:fs';
+test('golden: runReal and runTiny reproduce their sealed records, every mode on its own seed', async () => {
+  const G = JSON.parse(readFileSync(new URL('./protocol2.golden.json', import.meta.url), 'utf8'));
+  const F = { trainMax: 24, heldOutMax: 6, mint: 8, trainStepsMax: 60, batch: 4, timingReps: 3, steps: 4 };
+  const strip = (r) => JSON.parse(JSON.stringify(r, (k, v) => (k === 'ms' || k === 'runs' || k === 'seconds' || k === 'model' ? undefined : v)));
+  deq(strip(await runReal(be, 'compose', 101, doc, F)), G.real, 'runReal');
+  deq(strip(await runTiny(be, 'compose', doc, { ...F, tinyPool: 3 })), G.tiny, 'runTiny');
+  deq(shuffleOf(Array.from({ length: 10 }, (_, i) => i), 7), G.shuffle);
+  const r = await runReal(be, 'compose', 101, doc, F); assert.ok(r.trace.steps.reduce((a, s) => a + s.gate, 0) > 0, 'the trace counts the gate\'s remasks');
+});
+
+test('a corpus record that reads as two examples is refused, not misaligned', async () => {
+  const two = { ...doc, train: [...doc.train.slice(0, 3), `${doc.train[0]}\n${doc.train[1]}`] };
+  deq(await runReal(be, 'compose', 101, two, FAST), { id: 'compose', seed: 101, error: '0 corpus records do not fit the schema' });
+});
+
+test('golden: runTiny on a barely trained network (its minting seed shows in its samples)', async () => {
+  const G = JSON.parse(readFileSync(new URL('./protocol2.golden.json', import.meta.url), 'utf8'));
+  const strip = (r) => JSON.parse(JSON.stringify(r, (k, v) => (k === 'ms' || k === 'runs' || k === 'seconds' || k === 'model' ? undefined : v)));
+  deq(strip(await runTiny(be, 'compose', doc, { trainMax: 24, heldOutMax: 6, mint: 8, trainStepsMax: 3, batch: 4, timingReps: 3, steps: 4, tinyPool: 6 })), G.tiny2);
+});

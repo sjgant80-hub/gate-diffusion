@@ -1,7 +1,7 @@
 {
  "witness": "v0.6",
- "total": 940,
- "killed": 826,
+ "total": 1306,
+ "killed": 1161,
  "clean": true,
  "files": {
   "src/bundle.mjs": {
@@ -11,9 +11,9 @@
    "clean": true
   },
   "src/judge.mjs": {
-   "total": 100,
-   "killed": 100,
-   "ignored": 0,
+   "total": 112,
+   "killed": 111,
+   "ignored": 1,
    "clean": true
   },
   "src/claims.mjs": {
@@ -23,8 +23,8 @@
    "clean": true
   },
   "src/schema.mjs": {
-   "total": 141,
-   "killed": 140,
+   "total": 147,
+   "killed": 146,
    "ignored": 1,
    "clean": true
   },
@@ -41,8 +41,8 @@
    "clean": true
   },
   "src/diffuse.mjs": {
-   "total": 79,
-   "killed": 54,
+   "total": 100,
+   "killed": 75,
    "ignored": 25,
    "clean": true
   },
@@ -63,6 +63,36 @@
    "killed": 3,
    "ignored": 0,
    "clean": true
+  },
+  "src/claims2.mjs": {
+   "total": 67,
+   "killed": 66,
+   "ignored": 1,
+   "clean": true
+  },
+  "src/jsfn.mjs": {
+   "total": 93,
+   "killed": 90,
+   "ignored": 3,
+   "clean": true
+  },
+  "src/draw.mjs": {
+   "total": 97,
+   "killed": 76,
+   "ignored": 21,
+   "clean": true
+  },
+  "src/real.mjs": {
+   "total": 43,
+   "killed": 42,
+   "ignored": 1,
+   "clean": true
+  },
+  "src/protocol2.mjs": {
+   "total": 27,
+   "killed": 23,
+   "ignored": 4,
+   "clean": true
   }
  },
  "nothingToMutate": {
@@ -70,7 +100,7 @@
   "vendor/house/**": "the house kit and its ship gate, byte for byte; gated in house-standard",
   "vendor/stitch/nn.mjs, kernel.mjs": "platonic-stitch's training engine, byte for byte (pinned by SHA-256 in test/vendor.test.mjs); mutation-gated CLEAN in platonic-stitch (nn 43/43, kernel 146/146)",
   "vendor/femto/validate.mjs": "femto-cube's exact config validator, byte for byte (pinned by SHA-256 in test/vendor.test.mjs); mutation-gated CLEAN in femto-cube (19/19)",
-  "page/gpu.mjs": "the WebGPU gemm: it runs only where a browser has WebGPU, so no Node test can execute it; it refuses to start unless it matches the CPU product in all four transpose modes on load",
+  "page/gpu.mjs": "the WebGPU gemm and lattice draw: they run only where a browser has WebGPU, so no Node test can execute them; the gemm refuses to start unless it matches the CPU product in all four transpose modes, and the draw is not used unless it reproduces the reference draw (src/draw.mjs, mutation-gated) on a test grammar, on load; every grid the draw returns is re-checked by the gate on the CPU (src/diffuse.mjs)",
   "vendor/light/**": "LIGHT (pinned by SHA-256 in vendor/light/SOURCE.json, held by test/light.test.mjs) and its store shim, byte for byte; the shim is mutation-gated in house-standard, the codec in konomi-tongue"
  }
 }

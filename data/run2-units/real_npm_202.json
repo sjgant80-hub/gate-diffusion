@@ -1,0 +1,93 @@
+{
+ "id": "npm",
+ "seed": 202,
+ "L": 116,
+ "S": 366,
+ "E": 3182,
+ "V": 112,
+ "trained": 1834,
+ "heldOutN": 200,
+ "gpuDraw": true,
+ "train": {
+  "steps": 400,
+  "seconds": 1092.32,
+  "first": 3.109,
+  "last": 1.9758
+ },
+ "heldOut": {
+  "model": 1.9896,
+  "uniform": 2.7302,
+  "cells": 2374
+ },
+ "diffusion": {
+  "ms": 10185,
+  "runs": [
+   12467,
+   10185,
+   9068
+  ],
+  "forwards": 8,
+  "draw": "batch",
+  "drawFallbacks": 0,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": null,
+  "gateRemasks": 3903,
+  "forced": 2467
+ },
+ "diffusionCpu": {
+  "ms": 10360,
+  "runs": [
+   12476,
+   10010,
+   10360
+  ],
+  "forwards": 8,
+  "draw": "cpu",
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": null
+ },
+ "autoregressive": {
+  "ms": 33831,
+  "runs": [
+   38826,
+   32927,
+   33831
+  ],
+  "forwards": 37,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.47368421052631576
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.3055555555555556
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 0.9106529209621993,
+ "heldOutRule": 0.8493150684931506,
+ "samples": [
+  "{\"name\":\"gils--rireigiitirs\",\"version\":\"1.2.0\",\"license\":\"MIT\"}",
+  "{\"name\":\"perens-gisisrimerlr\",\"version\":\"1.10.0\",\"license\":\"MIT\"}",
+  "{\"name\":\"pereleriterteriree\",\"version\":\"1.0.0\",\"license\":\"MIT\"}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 1289,
+ "load": {
+  "before": 2,
+  "waitedSeconds": 0,
+  "after": 100
+ }
+}

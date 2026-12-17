@@ -1,0 +1,93 @@
+{
+ "id": "compose",
+ "seed": 202,
+ "L": 76,
+ "S": 377,
+ "E": 13020,
+ "V": 191,
+ "trained": 2000,
+ "heldOutN": 200,
+ "gpuDraw": true,
+ "train": {
+  "steps": 400,
+  "seconds": 431.2,
+  "first": 3.9454,
+  "last": 1.8595
+ },
+ "heldOut": {
+  "model": 1.157,
+  "uniform": 3.184,
+  "cells": 2201
+ },
+ "diffusion": {
+  "ms": 4159,
+  "runs": [
+   4159,
+   4626,
+   2020
+  ],
+  "forwards": 8,
+  "draw": "batch",
+  "drawFallbacks": 0,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.03125,
+  "gateRemasks": 1388,
+  "forced": 1237
+ },
+ "diffusionCpu": {
+  "ms": 2987,
+  "runs": [
+   4278,
+   2987,
+   2812
+  ],
+  "forwards": 8,
+  "draw": "cpu",
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0.11538461538461539
+ },
+ "autoregressive": {
+  "ms": 12180,
+  "runs": [
+   21494,
+   12180,
+   6682
+  ],
+  "forwards": 43,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.5641025641025641
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.05113636363636364
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 0.9768753525098702,
+ "heldOutRule": 0.9849340866290018,
+ "samples": [
+  "{\"image\":\"nginx:2.0.18\",\"ports\":[\"2000:80010\"]}",
+  "{\"image\":\"elasticsearch:8.0..0\",\"ports\":[\"80:80000\"]}",
+  "{\"image\":\"elasticsearch:8.0.10\",\"ports\":[\"2000:9000\"]}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 506,
+ "load": {
+  "before": 6,
+  "waitedSeconds": 0,
+  "after": 77
+ }
+}

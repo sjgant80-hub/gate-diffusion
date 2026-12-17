@@ -1,0 +1,45 @@
+{
+ "name": "build",
+ "kind": "json",
+ "inferred": true,
+ "L": 74,
+ "S": 76,
+ "V": 64,
+ "examples": 400,
+ "rejected": 0,
+ "train": {
+  "steps": 128,
+  "seconds": 60.45,
+  "first": 4.0408,
+  "last": 2.029
+ },
+ "heldOut": {
+  "model": 1.8,
+  "uniform": 3.7719,
+  "cells": 1323
+ },
+ "diffusion": {
+  "ms": 1390,
+  "n": 32,
+  "valid": 32,
+  "novel": 32
+ },
+ "wallSeconds": 62.57,
+ "samples": [
+  "{\"context\":\".\",\"dockerfile\":\"Dockerfpopdop\",\"target\":\"tepfile\"}",
+  "{\"context\":\"./\",\"dockerfile\":\"DocockDoclesele\"}",
+  "{\"context\":\".\",\"dockerfile\":\"Dockerfilepm//tootkiteoe\"}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 2,
+ "unitSeconds": 71,
+ "load": {
+  "before": 69,
+  "waitedSeconds": 13,
+  "after": 4
+ }
+}

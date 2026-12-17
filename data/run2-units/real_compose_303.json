@@ -1,0 +1,93 @@
+{
+ "id": "compose",
+ "seed": 303,
+ "L": 76,
+ "S": 377,
+ "E": 13020,
+ "V": 191,
+ "trained": 2000,
+ "heldOutN": 200,
+ "gpuDraw": true,
+ "train": {
+  "steps": 400,
+  "seconds": 267.79,
+  "first": 3.541,
+  "last": 1.8372
+ },
+ "heldOut": {
+  "model": 1.246,
+  "uniform": 3.1506,
+  "cells": 2258
+ },
+ "diffusion": {
+  "ms": 1542,
+  "runs": [
+   1572,
+   1433,
+   1542
+  ],
+  "forwards": 8,
+  "draw": "batch",
+  "drawFallbacks": 0,
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": null,
+  "gateRemasks": 1255,
+  "forced": 1495
+ },
+ "diffusionCpu": {
+  "ms": 1773,
+  "runs": [
+   1490,
+   2120,
+   1773
+  ],
+  "forwards": 8,
+  "draw": "cpu",
+  "n": 96,
+  "valid": 96,
+  "novel": 96,
+  "rule": 0
+ },
+ "autoregressive": {
+  "ms": 5051,
+  "runs": [
+   5051,
+   4992,
+   5060
+  ],
+  "forwards": 38,
+  "n": 96,
+  "valid": 96,
+  "rule": 0.5136363636363637
+ },
+ "gateOnly": {
+  "n": 32,
+  "valid": 32,
+  "rule": 0.04819277108433735
+ },
+ "networkOnly": {
+  "n": 32,
+  "valid": 0
+ },
+ "dataRule": 0.9782320651145182,
+ "heldOutRule": 0.9849340866290018,
+ "samples": [
+  "{\"image\":\"redis:8.0.12\"}",
+  "{\"image\":\"influxdb:5.0.12\",\"restart\":\"unless-stopped\"}",
+  "{\"image\":\"mysql:1.0.19\",\"restart\":\"always\"}"
+ ],
+ "backend": "webgpu",
+ "drawCheck": {
+  "ok": true,
+  "agree": "48/48"
+ },
+ "attempts": 1,
+ "unitSeconds": 303,
+ "load": {
+  "before": 26,
+  "waitedSeconds": 0,
+  "after": 78
+ }
+}
