@@ -1,5 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { isDeepStrictEqual } from 'node:util';
+// comparisons that never build a printed diff: a mutant that returns a whole network or record instead of null fails
+// here at once, instead of asking the assertion library to diff megabytes of it
+const eq = (a, b, m) => assert.ok(Object.is(a, b), m || `got ${typeof a === 'object' && a ? 'an object' : String(a).slice(0, 80)}, expected ${String(b).slice(0, 80)}`);
+const deq = (a, b, m) => assert.ok(isDeepStrictEqual(a, b), m || 'not deep-equal');
 import { makeDenoiser, denoiserForward, denoiserBackward, denoiserParams, saveDenoiser, loadDenoiser, DEFAULT_SIZE } from '../src/denoiser.mjs';
 import { cpuBackend } from '../vendor/stitch/nn.mjs';
 
@@ -35,7 +40,7 @@ test('the forward pass is the formula: every cell\'s logits match an independent
   for (let q = 0; q < net.W1.b.length; q++) net.W1.b[q] = 0.1 * (q % 3) - 0.05;
   for (const k of ['Wg', 'Wl', 'W2', 'Wo', 'Wqkv', 'Wa']) for (let q = 0; q < net[k].b.length; q++) net[k].b[q] = 0.03 * ((q % 5) - 2);
   const out = await denoiserForward(cpuBackend, net, ids, 2), ref = reference(net, ids, 2);
-  assert.equal(out.logits.length, 2 * 4 * 5); assert.equal(out.V, 5);
+  eq(out.logits.length, 2 * 4 * 5); eq(out.V, 5);
   for (let q = 0; q < ref.length; q++) assert.ok(Math.abs(out.logits[q] - ref[q]) < 1e-4, `logit ${q}: ${out.logits[q]} vs ${ref[q]}`);
   const wide = makeDenoiser({ ...CFG, win: 2 }), o2 = await denoiserForward(cpuBackend, wide, ids, 2), r2 = reference(wide, ids, 2);
   for (let q = 0; q < r2.length; q++) assert.ok(Math.abs(o2.logits[q] - r2[q]) < 1e-4);
@@ -50,7 +55,7 @@ test('the hand-written backward pass matches finite differences on every paramet
   const lossOf = async () => { const o = await denoiserForward(cpuBackend, net, ids, B); let s = 0; for (let q = 0; q < coef.length; q++) s += coef[q] * o.logits[q]; return s; };
   const ps = denoiserParams(net); for (const p of ps) p.g.fill(0);
   const o = await denoiserForward(cpuBackend, net, ids, B);
-  assert.equal(await denoiserBackward(cpuBackend, net, o.cache, Float32Array.from(coef)), true);
+  eq(await denoiserBackward(cpuBackend, net, o.cache, Float32Array.from(coef)), true);
   let checked = 0;
   for (const p of ps) {
     const stride = Math.max(1, Math.floor(p.w.length / 9));
@@ -63,47 +68,47 @@ test('the hand-written backward pass matches finite differences on every paramet
     }
   }
   assert.ok(checked > 110);
-  assert.equal(ps.length, 16); assert.equal(ps.filter((p) => p.decay).length, 7);
+  eq(ps.length, 16); eq(ps.filter((p) => p.decay).length, 7);
   const bigger = net.E.gE.reduce((a, x) => a + Math.abs(x), 0); assert.ok(bigger > 0, 'embeddings receive gradient');
   assert.ok(net.gP.some((x) => x !== 0), 'positions receive gradient');
 });
 
 test('sizes, initialisation and the save / load round trip', async () => {
   const net = makeDenoiser({ V: 7, L: 6, seed: 2 });
-  assert.deepEqual({ d: net.cfg.d, H: net.cfg.H, D: net.cfg.D, win: net.cfg.win, A: net.cfg.A }, { ...DEFAULT_SIZE }); assert.equal(net.Wqkv.W.length, 128 * 96); assert.equal(net.Wa.W.length, 32 * 128);
+  deq({ d: net.cfg.d, H: net.cfg.H, D: net.cfg.D, win: net.cfg.win, A: net.cfg.A }, { ...DEFAULT_SIZE }); eq(net.Wqkv.W.length, 128 * 96); eq(net.Wa.W.length, 32 * 128);
   const wa = net.Wa.W.reduce((a, x) => a + x * x, 0) / net.Wa.W.length; assert.ok(wa > 0.012 && wa < 0.02, `Wa variance ${wa} is half-scaled He`);
-  assert.equal(net.E.E.length, 8 * 24); assert.equal(net.P.length, 6 * 24); assert.equal(net.W1.W.length, 6 * 24 * 192); assert.equal(net.Wl.W.length, 5 * 24 * 128); assert.equal(net.Wo.W.length, 128 * 7);
+  eq(net.E.E.length, 8 * 24); eq(net.P.length, 6 * 24); eq(net.W1.W.length, 6 * 24 * 192); eq(net.Wl.W.length, 5 * 24 * 128); eq(net.Wo.W.length, 128 * 7);
   assert.ok(net.P.every((x) => Math.abs(x) <= 0.1)); assert.ok(net.P.some((x) => x !== 0));
-  const fresh = makeDenoiser({ V: 7, L: 6, seed: 2 }); assert.deepEqual(fresh.Wo.W, net.Wo.W);
-  const twin = makeDenoiser({ V: 7, L: 6, seed: 9 }); assert.notDeepEqual(twin.Wo.W, net.Wo.W);
-  assert.deepEqual(makeDenoiser({ V: 7, L: 6, seed: 0 }).Wo.W, makeDenoiser({ V: 7, L: 6, seed: 1 }).Wo.W);
+  const fresh = makeDenoiser({ V: 7, L: 6, seed: 2 }); deq(fresh.Wo.W, net.Wo.W);
+  const twin = makeDenoiser({ V: 7, L: 6, seed: 9 }); ((a, b) => assert.ok(!isDeepStrictEqual(a, b), "deep-equal"))(twin.Wo.W, net.Wo.W);
+  deq(makeDenoiser({ V: 7, L: 6, seed: 0 }).Wo.W, makeDenoiser({ V: 7, L: 6, seed: 1 }).Wo.W);
   const wo = makeDenoiser({ V: 7, L: 6, seed: 2, d: 24 }); const s = wo.Wo.W.reduce((a, x) => a + x * x, 0) / wo.Wo.W.length;
   assert.ok(s > 0.003 && s < 0.006, `Wo variance ${s} is half-scaled He`);
   const saved = saveDenoiser(net), back = loadDenoiser(JSON.parse(JSON.stringify({ cfg: saved.cfg, tensors: Object.fromEntries(Object.entries(saved.tensors).map(([k, v]) => [k, Array.from(v)])) })) );
-  assert.equal(Object.keys(saved.tensors).length, 16);
+  eq(Object.keys(saved.tensors).length, 16);
   const x = Int32Array.from([1, 2, 7, 0, 3, 3]);
-  assert.deepEqual((await denoiserForward(cpuBackend, back, x, 1)).logits, (await denoiserForward(cpuBackend, net, x, 1)).logits);
-  const short = { cfg: saved.cfg, tensors: { ...saved.tensors, WoW: new Float32Array(3) } }; assert.equal(loadDenoiser(short), null);
-  assert.equal(loadDenoiser({ cfg: saved.cfg, tensors: { ...saved.tensors, E: undefined } }), null);
-  assert.equal(loadDenoiser(null), null); assert.equal(loadDenoiser({ cfg: saved.cfg }), null); assert.equal(loadDenoiser({ cfg: { V: 0, L: 2 }, tensors: {} }), null);
+  deq((await denoiserForward(cpuBackend, back, x, 1)).logits, (await denoiserForward(cpuBackend, net, x, 1)).logits);
+  const short = { cfg: saved.cfg, tensors: { ...saved.tensors, WoW: new Float32Array(3) } }; eq(loadDenoiser(short), null);
+  eq(loadDenoiser({ cfg: saved.cfg, tensors: { ...saved.tensors, E: undefined } }), null);
+  eq(loadDenoiser(null), null); eq(loadDenoiser({ cfg: saved.cfg }), null); eq(loadDenoiser({ cfg: { V: 0, L: 2 }, tensors: {} }), null);
 });
 
 test('malformed input at the edge returns null; a fatal backend error still propagates', async () => {
   const net = makeDenoiser(CFG);
-  for (const c of [null, {}, { V: 0, L: 3 }, { V: 3, L: 0 }, { V: 4097, L: 3 }, { V: 3, L: 4097 }, { V: 2.5, L: 3 }, { V: 3, L: 3, d: 0 }, { V: 3, L: 3, H: 1025 }, { V: 3, L: 3, win: -1 }, { V: 3, L: 3, D: 1.5 }, { V: 3, L: 3, A: 0 }, { V: 3, L: 3, A: 1025 }]) assert.equal(makeDenoiser(c), null, JSON.stringify(c));
+  for (const c of [null, {}, { V: 0, L: 3 }, { V: 3, L: 0 }, { V: 4097, L: 3 }, { V: 3, L: 4097 }, { V: 2.5, L: 3 }, { V: 3, L: 3, d: 0 }, { V: 3, L: 3, H: 1025 }, { V: 3, L: 3, win: -1 }, { V: 3, L: 3, D: 1.5 }, { V: 3, L: 3, A: 0 }, { V: 3, L: 3, A: 1025 }]) eq(makeDenoiser(c), null, JSON.stringify(c));
   assert.ok(makeDenoiser({ V: 4096, L: 1, d: 1, H: 1, D: 1, win: 0 })); assert.ok(makeDenoiser({ V: 1, L: 2, d: 1024, H: 1, D: 1, win: 1024 }));
-  assert.equal(denoiserParams(null), null); assert.equal(denoiserParams({ cfg: CFG }), null); assert.equal(saveDenoiser({}), null);
-  assert.equal(await denoiserForward(cpuBackend, net, ids, 3), null); assert.equal(await denoiserForward(cpuBackend, net, ids, 0), null); assert.equal(await denoiserForward(cpuBackend, net, ids, 1.5), null);
-  assert.equal(await denoiserForward(null, net, ids, 2), null); assert.equal(await denoiserForward({}, net, ids, 2), null); assert.equal(await denoiserForward(cpuBackend, null, ids, 2), null);
-  assert.equal(await denoiserForward(cpuBackend, net, null, 2), null);
-  assert.equal(await denoiserForward(cpuBackend, net, Int32Array.from([0, 6, 0, 0]), 1), null); assert.equal(await denoiserForward(cpuBackend, net, [0, -1, 0, 0], 1), null);
-  assert.equal(await denoiserForward(cpuBackend, net, [0, 0.5, 0, 0], 1), null);
+  eq(denoiserParams(null), null); eq(denoiserParams({ cfg: CFG }), null); eq(saveDenoiser({}), null);
+  eq(await denoiserForward(cpuBackend, net, ids, 3), null); eq(await denoiserForward(cpuBackend, net, ids, 0), null); eq(await denoiserForward(cpuBackend, net, ids, 1.5), null);
+  eq(await denoiserForward(null, net, ids, 2), null); eq(await denoiserForward({}, net, ids, 2), null); eq(await denoiserForward(cpuBackend, null, ids, 2), null);
+  eq(await denoiserForward(cpuBackend, net, null, 2), null);
+  eq(await denoiserForward(cpuBackend, net, Int32Array.from([0, 6, 0, 0]), 1), null); eq(await denoiserForward(cpuBackend, net, [0, -1, 0, 0], 1), null);
+  eq(await denoiserForward(cpuBackend, net, [0, 0.5, 0, 0], 1), null);
   assert.ok(await denoiserForward(cpuBackend, net, [0, 5, 0, 0], 1));
   const o = await denoiserForward(cpuBackend, net, ids, 2);
-  assert.equal(await denoiserBackward(cpuBackend, net, o.cache, new Float32Array(3)), null); assert.equal(await denoiserBackward(cpuBackend, null, o.cache, new Float32Array(40)), null);
-  assert.equal(await denoiserBackward(cpuBackend, net, null, new Float32Array(40)), null); assert.equal(await denoiserBackward(cpuBackend, net, o.cache, null), null);
+  eq(await denoiserBackward(cpuBackend, net, o.cache, new Float32Array(3)), null); eq(await denoiserBackward(cpuBackend, null, o.cache, new Float32Array(40)), null);
+  eq(await denoiserBackward(cpuBackend, net, null, new Float32Array(40)), null); eq(await denoiserBackward(cpuBackend, net, o.cache, null), null);
   const broken = { name: 'x', async gemm() { throw new Error('plain'); } };
-  assert.equal(await denoiserForward(broken, net, ids, 2), null); assert.equal(await denoiserBackward(broken, net, o.cache, new Float32Array(40)), null);
+  eq(await denoiserForward(broken, net, ids, 2), null); eq(await denoiserBackward(broken, net, o.cache, new Float32Array(40)), null);
   const lost = { name: 'gpu', async gemm() { throw Object.assign(new Error('device lost'), { fatal: true }); } };
   await assert.rejects(denoiserForward(lost, net, ids, 2), /device lost/); await assert.rejects(denoiserBackward(lost, net, o.cache, new Float32Array(40)), /device lost/);
 });

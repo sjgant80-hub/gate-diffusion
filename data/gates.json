@@ -1,7 +1,7 @@
 {
  "witness": "v0.6",
  "total": 940,
- "killed": 826,
+ "killed": 827,
  "clean": true,
  "files": {
   "src/bundle.mjs": {
@@ -36,8 +36,8 @@
   },
   "src/denoiser.mjs": {
    "total": 100,
-   "killed": 71,
-   "ignored": 29,
+   "killed": 72,
+   "ignored": 28,
    "clean": true
   },
   "src/diffuse.mjs": {
